@@ -1,0 +1,229 @@
+{% load static %}
+{% load fa %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if seo_override.title %}{{ seo_override.title }}{% else %}{% block title %}{{ seo.default_title|default:'کمیک امپایر — مرجع کامیک فارسی' }}{% endblock %}{% endif %}</title>
+  <meta name="description" content="{% if seo_override.description %}{{ seo_override.description }}{% else %}{{ seo.default_description }}{% endif %}">
+  {% if seo_override.keywords or seo.default_keywords %}<meta name="keywords" content="{% if seo_override.keywords %}{{ seo_override.keywords }}{% else %}{{ seo.default_keywords }}{% endif %}">{% endif %}
+  <meta name="robots" content="{% if seo_override.noindex or not seo.robots_index %}noindex{% else %}index{% endif %}, {% if seo.robots_follow %}follow{% else %}nofollow{% endif %}">
+  <link rel="canonical" href="{% if seo.canonical_base %}{{ seo.canonical_base }}{{ request.path }}{% else %}{{ request.build_absolute_uri }}{% endif %}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ seo.site_name }}">
+  <meta property="og:title" content="{% if seo_override.title %}{{ seo_override.title }}{% elif seo.og_title %}{{ seo.og_title }}{% else %}{{ seo.default_title|default:seo.site_name }}{% endif %}">
+  <meta property="og:description" content="{% if seo_override.description %}{{ seo_override.description }}{% elif seo.og_description %}{{ seo.og_description }}{% else %}{{ seo.default_description }}{% endif %}">
+  <meta property="og:url" content="{% if seo.canonical_base %}{{ seo.canonical_base }}{{ request.path }}{% else %}{{ request.build_absolute_uri }}{% endif %}">
+  {% if seo_override.og_image %}<meta property="og:image" content="{{ seo_override.og_image.url }}">{% elif seo.og_image %}<meta property="og:image" content="{{ seo.og_image.url }}">{% endif %}
+  {% if seo_override.og_image %}<meta name="twitter:image" content="{{ seo_override.og_image.url }}">{% elif seo.og_image %}<meta name="twitter:image" content="{{ seo.og_image.url }}">{% endif %}
+  <meta property="og:locale" content="fa_IR">
+  <meta name="twitter:card" content="{{ seo.twitter_card }}">
+  {% if seo.twitter_site %}<meta name="twitter:site" content="{{ seo.twitter_site }}">{% endif %}
+  {% if seo.google_verification %}<meta name="google-site-verification" content="{{ seo.google_verification }}">{% endif %}
+  {% if seo.bing_verification %}<meta name="msvalidate.01" content="{{ seo.bing_verification }}">{% endif %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% if seo.custom_head %}{{ seo.custom_head|safe }}{% endif %}
+  {% if seo.structured_data %}
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Organization", "name": "{{ seo.site_name|escapejs }}", "url": "{% if seo.canonical_base %}{{ seo.canonical_base|escapejs }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% endif %}"}
+  </script>
+  {% endif %}
+  {% if seo.gtm_id %}
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ seo.gtm_id|escapejs }}');</script>
+  {% endif %}
+  {% if seo.ga_measurement_id %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ seo.ga_measurement_id|urlencode }}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ seo.ga_measurement_id|escapejs }}');</script>
+  {% endif %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if seo.gtm_id %}
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ seo.gtm_id|urlencode }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+{% endif %}
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'home' %}" class="brand">
+        <span class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 6.5C10.2 4.9 7.6 4.5 4 5.2v13.4c3.6-.7 6.2-.3 8 1.1 1.8-1.4 4.4-1.8 8-1.1V5.2c-3.6-.7-6.2-.3-8 1.3z" fill="currentColor"/><path d="M12 6.5v13.2" stroke="#0d0b1a" stroke-width="1.6"/></svg>
+        </span>
+        <span class="brand-text">کمیک <em>امپایر</em></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="منوی اصلی">
+        <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">خانه</a>
+        <a href="{% url 'favorites' %}" class="nav-link {% if request.resolver_match.url_name == 'favorites' %}active{% endif %}">علاقه‌مندی‌ها</a>
+        <a href="{% url 'contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">تماس با ما</a>
+      </nav>
+
+      <form class="search-form" action="{% url 'search' %}" method="get" role="search" id="headerSearch">
+        <button type="submit" class="search-submit" aria-label="جستجو">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <input id="headerSearchInput" type="search" name="q" value="{{ request.GET.q }}" placeholder="جستجوی کامیک، شخصیت یا عامل…" aria-label="جستجو در مرجع کامیک" autocomplete="off">
+        <button type="button" class="search-clear{% if not request.GET.q %} is-hidden{% endif %}" id="searchClear" aria-label="پاک کردن جستجو">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      </form>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn search-toggle" id="searchToggle" aria-label="باز کردن جستجو" aria-controls="headerSearch" aria-expanded="false">
+          <svg class="search-toggle-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="search-toggle-close" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
+        {% if user.is_authenticated %}
+          <div class="user-menu" id="userMenu">
+            <button class="account-trigger" id="userMenuBtn" type="button" aria-label="منوی حساب کاربری" aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
+              <span class="account-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c.8-3.1 3.1-4.7 6.5-4.7s5.7 1.6 6.5 4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <span class="account-trigger-label">حساب من</span>
+              <svg class="account-chevron" viewBox="0 0 24 24" fill="none"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="user-dropdown" id="userDropdown" aria-hidden="true">
+              <div class="user-dropdown-head">
+                <b>{{ user.username }}</b>
+                {% if user.email %}<span>{{ user.email }}</span>{% else %}<span>حساب کاربری</span>{% endif %}
+              </div>
+              <div class="user-dropdown-sub">
+                <span class="user-dropdown-sub-label">وضعیت اشتراک</span>
+                {% if current_subscription %}
+                <div class="user-dropdown-sub-status is-active">
+                  <span class="user-dropdown-sub-dot" aria-hidden="true"></span>
+                  <b>{{ current_subscription.plan.name }}</b>
+                  <span>تا {{ current_subscription.expires_at|date:'Y/m/d' }}</span>
+                </div>
+                {% elif user.is_staff %}
+                <div class="user-dropdown-sub-status is-staff">
+                  <span class="user-dropdown-sub-dot" aria-hidden="true"></span>
+                  <b>دسترسی مدیریت</b>
+                  <span>کل آرشیو در دسترس است</span>
+                </div>
+                {% else %}
+                <div class="user-dropdown-sub-status is-inactive">
+                  <span class="user-dropdown-sub-dot" aria-hidden="true"></span>
+                  <b>اشتراک فعال نیست</b>
+                  <span>برای مطالعه آرشیو اشتراک بگیر</span>
+                </div>
+                {% endif %}
+                <a href="{% url 'subscription_plans' %}" class="user-dropdown-sub-link">
+                  {% if current_subscription %}مدیریت اشتراک{% else %}مشاهده پلن‌ها{% endif %}
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+              </div>
+              <a href="{% url 'profile' %}" class="user-dropdown-item{% if request.resolver_match.url_name == 'profile' %} active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c.8-3.1 3.1-4.7 6.5-4.7s5.7 1.6 6.5 4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                پروفایل
+              </a>
+              <a href="{% url 'favorites' %}" class="user-dropdown-item{% if request.resolver_match.url_name == 'favorites' %} active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 20.5S4 15.2 4 9.4A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.4c0 5.8-8 11.1-8 11.1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                علاقه‌مندی‌ها
+              </a>
+              {% if user.is_staff %}
+                <a href="{% url 'panel_home' %}" class="user-dropdown-item">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h3v3H8zM13.5 9h2.5M13.5 12h2.5M8 15.5h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  ورود به پنل مدیریت
+                </a>
+              {% endif %}
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="user-dropdown-item user-dropdown-logout">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M15 21h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 17l-5-5 5-5M3 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  خروج
+                </button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">ورود</a>
+          <a href="{% url 'register' %}" class="btn btn-primary btn-sm">ثبت‌نام</a>
+          <a href="{% url 'login' %}" class="icon-btn mobile-auth-btn" aria-label="ورود یا ثبت‌نام" title="ورود / ثبت‌نام">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c.8-3.1 3.1-4.7 6.5-4.7s5.7 1.6 6.5 4.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </a>
+        {% endif %}
+      </div>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="باز کردن منو" aria-controls="mainNav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <div class="toasts">
+        {% for message in messages %}
+          <div class="toast toast-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if site_content.show_footer %}
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-col">
+        <a href="{% url 'home' %}" class="brand">
+          <span class="brand-icon small">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 6.5C10.2 4.9 7.6 4.5 4 5.2v13.4c3.6-.7 6.2-.3 8 1.1 1.8-1.4 4.4-1.8 8-1.1V5.2c-3.6-.7-6.2-.3-8 1.3z" fill="currentColor"/><path d="M12 6.5v13.2" stroke="#0d0b1a" stroke-width="1.6"/></svg>
+          </span>
+          <span class="brand-text">کمیک <em>امپایر</em></span>
+        </a>
+        <p>{{ site_content.footer_about }}</p>
+      </div>
+      <div class="footer-col">
+        <h4>دسترسی سریع</h4>
+        <a href="{% url 'browse' 'new' %}">همه کامیک‌ها</a>
+        <a href="{% url 'favorites' %}">علاقه‌مندی‌ها</a>
+        <a href="{% url 'subscription_plans' %}">اشتراک</a>
+        <a href="{% url 'app_page' %}">دانلود اپلیکیشن</a>
+        <a href="{% url 'about' %}">درباره ما</a>
+        <a href="{% url 'contact' %}">تماس با ما</a>
+      </div>
+      <div class="footer-col">
+        <h4>گروه‌ها</h4>
+        {% for group in footer_groups %}
+          <a href="{% url 'group_detail' group.slug %}">{{ group.name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="footer-bottom">{{ site_content.footer_bottom }}</div>
+  </footer>
+  {% endif %}
+
+  <nav class="mobile-bottom-nav" aria-label="ناوبری موبایل">
+    <a href="{% url 'home' %}" class="bottom-nav-item{% if request.resolver_match.url_name == 'home' %} active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none"><path d="m4 10 8-6.5 8 6.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5V14h5v6.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>خانه</span>
+    </a>
+    <button type="button" class="bottom-nav-item{% if request.resolver_match.url_name == 'search' %} active{% endif %}" id="mobileSearchBtn" aria-label="جستجو">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>جستجو</span>
+    </button>
+    <a href="{% url 'favorites' %}" class="bottom-nav-item{% if request.resolver_match.url_name == 'favorites' %} active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 20.5S4 15.2 4 9.4A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.4c0 5.8-8 11.1-8 11.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>علاقه‌مندی</span>
+    </a>
+    <a href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}" class="bottom-nav-item{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'login' %} active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>حساب من</span>
+    </a>
+  </nav>
+
+  <div class="page-loading" id="pageLoading" hidden aria-hidden="true">
+    <div class="page-loading-card" role="status" aria-live="polite">
+      <span class="page-loading-spinner" aria-hidden="true"></span>
+      <b>در حال آماده‌سازی خواننده…</b>
+      <span>کمی صبر کن؛ فایل کامیک در حال آماده‌سازی است.</span>
+    </div>
+  </div>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

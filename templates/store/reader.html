@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load fa %}
+
+{% block title %}خواندن {{ comic.title }}{% if episode %} — {{ episode.title }}{% endif %} | کمیک امپایر{% endblock %}
+{% block body_class %}reader-page{% endblock %}
+
+{% block content %}
+<div class="reader-shell" id="readerShell"
+     data-page-count="{{ page_count }}"
+     data-mode="{{ reader_mode }}">
+  <div class="reader-topbar">
+    <a href="{% url 'comic_detail' comic.slug %}" class="reader-back" aria-label="بازگشت به صفحه کامیک">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M10 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="reader-title">
+      <b>{{ comic.title }}</b>
+      {% if episode %}<span>{{ episode.display_title }}</span>{% endif %}
+    </div>
+    <div class="reader-actions">
+      <button type="button" class="reader-action" id="readerFullscreen" aria-label="تمام‌صفحه" title="تمام‌صفحه">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  {% if reader_mode == 'pdf' %}
+  <div class="reader-pdf-wrap">
+    <iframe src="{{ file_url }}" class="reader-pdf" title="{{ comic.title }}"></iframe>
+    <p class="reader-hint muted">اگر فایل نمایش داده نشد، صفحه را دوباره بارگذاری کن.</p>
+  </div>
+  {% elif pages %}
+  <div class="reader-stage" id="readerStage">
+    {% for page in pages %}
+    <img src="{{ page.url }}" alt="صفحه {{ page.index }}" class="reader-image{% if forloop.first %} is-active{% endif %}" data-page="{{ page.index }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+    {% endfor %}
+    <button type="button" class="reader-nav reader-prev" id="readerPrev" aria-label="صفحه قبل">
+      <svg viewBox="0 0 24 24" fill="none"><path d="m14 6-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="reader-nav reader-next" id="readerNext" aria-label="صفحه بعد">
+      <svg viewBox="0 0 24 24" fill="none"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="reader-footer">
+    <span class="reader-counter" id="readerCounter">۱ از {{ page_count|fa_int }}</span>
+    <input type="range" min="1" max="{{ page_count }}" value="1" step="1" id="readerRange" class="reader-range" aria-label="انتخاب صفحه">
+  </div>
+  {% else %}
+  <div class="reader-empty">
+    <p>صفحه‌ای برای نمایش پیدا نشد.</p>
+    <a href="{% url 'comic_detail' comic.slug %}" class="btn btn-primary">بازگشت</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if reader_mode == 'archive' %}
+<script>
+  (function () {
+    var images = Array.prototype.slice.call(document.querySelectorAll('.reader-image'));
+    var counter = document.getElementById('readerCounter');
+    var range = document.getElementById('readerRange');
+    var prev = document.getElementById('readerPrev');
+    var next = document.getElementById('readerNext');
+    var shell = document.getElementById('readerShell');
+    if (!images.length) return;
+    var current = 0;
+    function faNumber(value) {
+      return Number(value).toLocaleString('fa-IR');
+    }
+    function show(index) {
+      current = Math.max(0, Math.min(images.length - 1, index));
+      images.forEach(function (image, position) {
+        image.classList.toggle('is-active', position === current);
+      });
+      if (counter) counter.textContent = faNumber(current + 1) + ' از ' + faNumber(images.length);
+      if (range) range.value = current + 1;
+      if (prev) prev.disabled = current === 0;
+      if (next) next.disabled = current === images.length - 1;
+      var preload = images[current + 1];
+      if (preload && preload.loading === 'lazy') preload.loading = 'eager';
+      try { window.localStorage.setItem('reader:' + location.pathname, String(current)); } catch (e) {}
+    }
+    function nextPage() { show(current + 1); }
+    function prevPage() { show(current - 1); }
+    if (prev) prev.addEventListener('click', prevPage);
+    if (next) next.addEventListener('click', nextPage);
+    if (range) range.addEventListener('input', function () { show(Number(range.value) - 1); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft' || event.key === 'PageDown' || event.key === ' ') {
+        event.preventDefault(); nextPage();
+      } else if (event.key === 'ArrowRight' || event.key === 'PageUp') {
+        event.preventDefault(); prevPage();
+      } else if (event.key === 'Home') {
+        event.preventDefault(); show(0);
+      } else if (event.key === 'End') {
+        event.preventDefault(); show(images.length - 1);
+      }
+    });
+    var stage = document.getElementById('readerStage');
+    if (stage) {
+      stage.addEventListener('click', function (event) {
+        if (event.target.closest('button')) return;
+        var rect = stage.getBoundingClientRect();
+        if (event.clientX - rect.left < rect.width / 2) nextPage(); else prevPage();
+      });
+    }
+    var fullscreen = document.getElementById('readerFullscreen');
+    if (fullscreen) {
+      fullscreen.addEventListener('click', function () {
+        if (!document.fullscreenElement) {
+          (shell.requestFullscreen || shell.webkitRequestFullscreen || function(){}).call(shell);
+        } else {
+          (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+        }
+      });
+    }
+    var saved = null;
+    try { saved = window.localStorage.getItem('reader:' + location.pathname); } catch (e) {}
+    show(saved !== null ? Number(saved) : 0);
+  })();
+</script>
+{% elif reader_mode == 'pdf' %}
+<script>
+  (function () {
+    var button = document.getElementById('readerFullscreen');
+    if (!button) return;
+    button.addEventListener('click', function () {
+      var frame = document.querySelector('.reader-pdf-wrap');
+      if (!document.fullscreenElement) {
+        (frame.requestFullscreen || function(){}).call(frame);
+      } else {
+        (document.exitFullscreen || function(){}).call(document);
+      }
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

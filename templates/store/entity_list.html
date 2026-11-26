@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load fa %}
+
+{% block title %}{{ title }} | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <nav class="breadcrumb"><a href="{% url 'home' %}">خانه</a> / {{ title }}</nav>
+  <h1>{{ title }}</h1>
+  {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}
+</div>
+
+{% if items %}
+  <div class="entity-grid">
+    {% for item in items %}
+    <a href="{% url detail_url_name item.slug %}" class="entity-card">
+      <span class="entity-logo{% if kind == 'group' %} is-group{% endif %}">
+        {% if kind == 'publisher' %}
+          {% if item.logo %}<img src="{{ item.logo.url }}" alt="{{ item.logo_alt|default:item.name }}">{% else %}{{ item.initial }}{% endif %}
+        {% else %}
+          {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.image_alt|default:item.name }}">{% else %}{{ item.initial }}{% endif %}
+        {% endif %}
+      </span>
+      <span class="entity-info">
+        <h3>{{ item.name }}</h3>
+        <span>{{ item.n|fa_int }} کامیک</span>
+      </span>
+      <span class="entity-card-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M14 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <p>{{ empty_message|default:'موردی پیدا نشد.' }}</p>
+  </div>
+{% endif %}
+{% endblock %}

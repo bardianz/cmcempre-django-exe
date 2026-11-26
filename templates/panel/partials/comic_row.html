@@ -1,0 +1,15 @@
+{% load fa %}
+<tr>
+  <td><a href="{% url 'panel_comic_edit' item.pk %}" class="row-img-link"><img src="{{ item.cover.url }}" class="panel-thumb" alt=""></a></td>
+  <td><a href="{% url 'panel_comic_edit' item.pk %}" class="row-link"><b>{{ item.title }}</b></a>{% if item.is_featured %} <span class="status-pill status-pending">ویژه</span>{% endif %}</td>
+  <td class="muted">{{ item.publisher_title }}</td>
+  <td class="muted">{% if item.season_count %}{{ item.season_count|fa_int }} فصل{% else %}—{% endif %}</td>
+  <td class="muted">{% if item.credit_count %}{{ item.credit_count|fa_int }} نفر{% else %}—{% endif %}</td>
+  <td class="row-actions">
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel_comic_edit' item.pk %}{% if item.season_count or item.credit_count %}?tab=seasons{% endif %}">مدیریت</a>
+    <form method="post" action="{% url 'panel_comic_delete' item.pk %}" style="display: inline;" onsubmit="return confirm('کامیک «{{ item.title|escapejs }}» حذف شود؟')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+    </form>
+  </td>
+</tr>

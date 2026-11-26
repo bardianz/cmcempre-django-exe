@@ -1,0 +1,24 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block title %}اشتراک‌ها | پنل مدیریت{% endblock %}
+{% block panel_title %}اشتراک‌ها{% endblock %}
+
+{% block panel_content %}
+<div class="panel-tabs" role="tablist" data-tab-group="subscriptions" aria-label="پلن‌ها و اشتراک‌ها">
+  <button type="button" class="panel-tab-btn" role="tab" data-tab-id="plans" data-tab-target="tab-plans" aria-selected="true" aria-controls="tab-plans">
+    پلن‌ها <span class="tab-count">{{ plans_items.paginator.count|fa_int }}</span>
+  </button>
+  <button type="button" class="panel-tab-btn" role="tab" data-tab-id="subscriptions" data-tab-target="tab-subscriptions" aria-selected="false" aria-controls="tab-subscriptions">
+    اشتراک کاربران <span class="tab-count">{{ subscriptions_items.paginator.count|fa_int }}</span>
+  </button>
+</div>
+
+<section id="tab-plans" class="panel-tab-panel" role="tabpanel" aria-label="پلن‌های اشتراک">
+  {% include 'panel/partials/list_table.html' with items=plans_items columns=plans_columns q=q paginator=plans_items.paginator q_param='q' page_param='page' tab='plans' add_url='panel_plan_add' add_label='افزودن پلن' empty_message='هنوز پلنی نساخته‌اید؛ برای دسترسی به آرشیو حداقل یک پلن اشتراک بسازید.' empty_action_url='panel_plan_add' empty_action_label='ساخت اولین پلن' %}
+</section>
+
+<section id="tab-subscriptions" class="panel-tab-panel" role="tabpanel" aria-label="اشتراک کاربران" hidden>
+  {% include 'panel/partials/list_table.html' with items=subscriptions_items columns=subscriptions_columns q=sq paginator=subscriptions_items.paginator q_param='sq' page_param='spage' tab='subscriptions' add_url='panel_subscription_add' add_label='ثبت اشتراک دستی' empty_message='هنوز اشتراکی ثبت نشده است.' empty_action_url='panel_subscription_add' empty_action_label='ثبت اولین اشتراک' %}
+</section>
+{% endblock %}

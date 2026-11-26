@@ -1,0 +1,27 @@
+{% load fa %}
+<tr>
+  <td>
+    <a href="{% url 'panel_group_edit' item.pk %}" class="row-link">
+      {% if item.image %}
+      <img src="{{ item.image.url }}" class="panel-thumb round" alt="">
+      {% else %}
+      <span class="cat-icon small" style="width: 36px; height: 36px; font-size: 15px; border-radius: 10px; display: inline-grid; vertical-align: middle; background: linear-gradient(135deg, #0ea5a4, #22d3ee);">{{ item.initial }}</span>
+      {% endif %}
+      <b>{{ item.name }}</b>
+    </a>
+  </td>
+  <td class="muted">{{ item.n|fa_int }} کامیک</td>
+  <td class="muted">{{ item.order|fa_int }}</td>
+  <td>{% if item.is_active %}<span class="status-pill status-paid">فعال</span>{% else %}<span class="status-pill status-cancelled">غیرفعال</span>{% endif %}</td>
+  <td class="row-actions">
+    <form method="post" action="{% url 'panel_group_toggle' item.pk %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm">{% if item.is_active %}غیرفعال کن{% else %}فعال کن{% endif %}</button>
+    </form>
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel_group_edit' item.pk %}">ویرایش</a>
+    <form method="post" action="{% url 'panel_group_delete' item.pk %}" style="display: inline;" onsubmit="return confirm('گروه «{{ item.name|escapejs }}» حذف شود؟')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+    </form>
+  </td>
+</tr>

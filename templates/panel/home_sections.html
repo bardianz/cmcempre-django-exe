@@ -1,0 +1,61 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block title %}سکشن‌های صفحه اصلی | پنل مدیریت{% endblock %}
+{% block panel_title %}سکشن‌های صفحه اصلی{% endblock %}
+
+{% block panel_content %}
+<div class="panel-card" style="max-width: 900px;">
+  <p class="muted" style="margin-bottom: 18px;">ترتیب نمایش بخش‌های صفحه اصلی را با درگ تعیین کن. سکشن‌های پیش‌فرض را می‌توانی غیرفعال کنی؛ سکشن سفارشی را هم می‌توانی حذف کنی.</p>
+
+  <div class="sortable-list" data-sortable data-order-url="{% url 'panel_home_sections_order' %}" data-csrf="{{ csrf_token }}">
+    {% for section in sections %}
+    <div class="sortable-item" draggable="true" data-id="{{ section.pk }}">
+      <span class="drag-handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+      <div class="sortable-info">
+        <b>{{ section.title|default:section.key }}</b>
+        <span class="muted">
+          {% if section.collection %}کالکشن: {{ section.collection.title }}{% else %}سکشن پیش‌فرض — {{ section.key }}{% endif %}
+          {% if not section.is_active %} • غیرفعال{% endif %}
+        </span>
+      </div>
+      <div class="row-actions">
+        <form method="post" action="{% url 'panel_home_section_toggle' section.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm">{% if section.is_active %}غیرفعال کن{% else %}فعال کن{% endif %}</button>
+        </form>
+        {% if section.collection %}
+        <form method="post" action="{% url 'panel_home_section_delete' section.pk %}" onsubmit="return confirm('سکشن «{{ section.title|escapejs }}» حذف شود؟')">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel-card" style="max-width: 900px; margin-top: 18px;">
+  <h3>افزودن سکشن سفارشی</h3>
+  <p class="muted" style="margin-bottom: 16px;">یک کالکشن دستی بساز و آن را به‌عنوان سکشن صفحه اصلی اضافه کن.</p>
+  {% if collections %}
+  <form method="post" class="inline-form">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="collection">کالکشن</label>
+      <select name="collection" id="collection" class="field" required>
+        {% for collection in collections %}<option value="{{ collection.pk }}">{{ collection.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="title">عنوان سکشن (اختیاری)</label>
+      <input type="text" name="title" id="title" class="field" placeholder="پیش‌فرض: عنوان کالکشن">
+    </div>
+    <button type="submit" class="btn btn-primary">افزودن سکشن</button>
+  </form>
+  {% else %}
+  <p class="muted">هنوز کالکشنی نساخته‌ای. <a href="{% url 'panel_collection_add' %}" class="text-link">اول یک کالکشن بساز</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

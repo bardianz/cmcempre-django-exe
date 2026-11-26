@@ -1,0 +1,45 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}{{ title }} | پنل مدیریت{% endblock %}
+{% block panel_title %}{{ title }}{% endblock %}
+
+{% block panel_content %}
+<div class="panel-card panel-form-card">
+  {% if object and object.pk and object.cover %}
+  <div class="panel-cover-preview">
+    <img src="{{ object.cover.url }}" alt="کاور فعلی {{ object.title }}">
+    <div>
+      <b>کاور فعلی</b>
+      <p class="muted">برای تغییر، فایل جدیدی در فیلد «کاور» انتخاب کن. خالی بذاری، همین تصویر باقی می‌مونه.</p>
+    </div>
+  </div>
+  {% endif %}
+  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %}>
+    {% csrf_token %}
+    {% for field in form %}
+    {% if field.field.widget.input_type == 'checkbox' %}
+    <div class="form-group check-row">
+      <label class="check-label">{{ field }} <span>{{ field.label }}</span></label>
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+    </div>
+    {% else %}
+    <div class="form-group">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+    </div>
+    {% endif %}
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">ذخیره</button>
+      {% if cancel_url %}
+      <a href="{{ cancel_url }}" class="btn btn-ghost">انصراف</a>
+      {% else %}
+      <a href="javascript:history.back()" class="btn btn-ghost">انصراف</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

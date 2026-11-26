@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}ثبت‌نام | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="auth-logo">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 6.5C10.2 4.9 7.6 4.5 4 5.2v13.4c3.6-.7 6.2-.3 8 1.1 1.8-1.4 4.4-1.8 8-1.1V5.2c-3.6-.7-6.2-.3-8 1.3z" fill="currentColor"/><path d="M12 6.5v13.2" stroke="#0d0b1a" stroke-width="1.6"/></svg>
+  </div>
+  <h1>ساخت حساب کاربری</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary btn-block">ثبت‌نام</button>
+  </form>
+
+  <p class="auth-alt">قبلاً ثبت‌نام کرده‌ای؟ <a href="{% url 'login' %}">وارد شو</a></p>
+</div>
+{% endblock %}

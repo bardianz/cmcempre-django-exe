@@ -1,0 +1,29 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block title %}پیام #{{ message.pk|fa_int }} | پنل مدیریت{% endblock %}
+{% block panel_title %}پیام از {{ message.name }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'panel_messages' %}" class="btn btn-ghost btn-sm">بازگشت به پیام‌ها</a>
+{% endblock %}
+
+{% block panel_content %}
+<div class="panel-card" style="max-width: 680px;">
+  <div class="msg-detail-meta">
+    <div><b>فرستنده:</b> {{ message.name }}</div>
+    <div><b>ایمیل:</b> <a href="mailto:{{ message.email }}" class="row-link">{{ message.email }}</a></div>
+    {% if message.user %}<div><b>حساب کاربری:</b> {{ message.user.username }}</div>{% endif %}
+    {% if message.subject %}<div><b>موضوع:</b> {{ message.subject }}</div>{% endif %}
+    <div><b>تاریخ:</b> {{ message.created_at|jdate:'Y/m/d H:i' }}</div>
+  </div>
+  <div class="msg-detail-body">{{ message.message|linebreaksbr }}</div>
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="mailto:{{ message.email }}?subject=پاسخ کمیک امپایر" class="btn btn-primary btn-sm">پاسخ با ایمیل</a>
+    <form method="post" action="{% url 'panel_message_delete' message.pk %}" onsubmit="return confirm('این پیام حذف شود؟')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف پیام</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

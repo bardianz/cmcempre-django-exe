@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}ورود | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="auth-logo">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 6.5C10.2 4.9 7.6 4.5 4 5.2v13.4c3.6-.7 6.2-.3 8 1.1 1.8-1.4 4.4-1.8 8-1.1V5.2c-3.6-.7-6.2-.3-8 1.3z" fill="currentColor"/><path d="M12 6.5v13.2" stroke="#0d0b1a" stroke-width="1.6"/></svg>
+  </div>
+  <h1>ورود به کمیک امپایر</h1>
+
+  {% if form.errors %}
+  <div class="form-errors" style="text-align: center; margin-bottom: 14px;">نام کاربری یا رمز عبور اشتباه است.</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="id_username">نام کاربری</label>
+      <input type="text" name="username" id="id_username" class="field" placeholder="نام کاربری" autofocus required>
+    </div>
+    <div class="form-group">
+      <label for="id_password">رمز عبور</label>
+      <input type="password" name="password" id="id_password" class="field" placeholder="رمز عبور" required>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary btn-block">ورود</button>
+  </form>
+
+  <p class="auth-alt">حساب نداری؟ <a href="{% url 'register' %}">ثبت‌نام کن</a></p>
+</div>
+{% endblock %}

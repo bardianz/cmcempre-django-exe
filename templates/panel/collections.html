@@ -1,0 +1,8 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}کالکشن‌ها | پنل مدیریت{% endblock %}
+{% block panel_title %}کالکشن‌ها{% endblock %}
+
+{% block panel_content %}
+{% include 'panel/partials/list_table.html' with items=collections_items columns=collections_columns q=q paginator=collections_items.paginator q_param='q' page_param='page' add_url='panel_collection_add' add_label='افزودن کالکشن' empty_message='هنوز کالکشنی نساخته‌اید؛ با کالکشن‌ها می‌توانید سکشن‌های سفارشی به صفحه اصلی اضافه کنید.' empty_action_url='panel_collection_add' empty_action_label='ساخت اولین کالکشن' %}
+{% endblock %}

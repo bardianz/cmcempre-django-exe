@@ -1,0 +1,37 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('comic/<slug:slug>/', views.comic_detail, name='comic_detail'),
+    path('comic/<slug:slug>/read/', views.reader, name='reader'),
+    path('comic/<slug:slug>/read/page/<int:index>/', views.reader_page, name='reader_page'),
+    path('comic/<slug:slug>/read/file/', views.reader_file, name='reader_file'),
+    path('comic/<slug:slug>/read/episode/<int:episode_id>/', views.reader, name='reader_episode'),
+    path('comic/<slug:slug>/read/episode/<int:episode_id>/page/<int:index>/', views.reader_page, name='reader_episode_page'),
+    path('comic/<slug:slug>/read/episode/<int:episode_id>/file/', views.reader_file, name='reader_episode_file'),
+    path('creator/<slug:slug>/', views.creator_detail, name='creator_detail'),
+    path('character/<slug:slug>/', views.character_detail, name='character_detail'),
+    path('publishers/', views.publisher_list, name='publisher_list'),
+    path('publisher/<str:slug>/', views.publisher_detail, name='publisher_detail'),
+    path('groups/', views.group_list, name='group_list'),
+    path('group/<str:slug>/', views.group_detail, name='group_detail'),
+    path('browse/<str:kind>/', views.browse, name='browse'),
+    path('search/', views.search, name='search'),
+    path('library/', views.library, name='library'),
+    path('favorites/', views.favorites, name='favorites'),
+    path('comic/<slug:slug>/favorite/', views.favorite_toggle, name='favorite_toggle'),
+    path('subscription/', views.subscription_plans, name='subscription_plans'),
+    path('subscription/<int:plan_id>/subscribe/', views.subscribe, name='subscribe'),
+    path('subscription/payment/callback/', views.subscription_callback, name='subscription_callback'),
+    path('subscription/payment/<int:pk>/', views.subscription_payment, name='subscription_payment'),
+    path('profile/', views.profile, name='profile'),
+    path('about/', views.about, name='about'),
+    path('contact/', views.contact, name='contact'),
+    path('app/', views.app_page, name='app_page'),
+    path('app/download/<str:platform>/', views.app_download, name='app_download'),
+    path('app/download/release/<int:pk>/', views.app_release_download, name='app_release_download'),
+    path('robots.txt', views.robots_txt, name='robots_txt'),
+    path('sitemap.xml', views.sitemap_xml, name='sitemap_xml'),
+]

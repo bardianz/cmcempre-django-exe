@@ -1,0 +1,113 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block title %}تنظیمات سئو | پنل مدیریت{% endblock %}
+{% block panel_title %}تنظیمات سئو{% endblock %}
+
+{% block panel_content %}
+<div class="panel-tabs" role="tablist" data-tab-group="seo" aria-label="تنظیمات سئو">
+  <button type="button" class="panel-tab-btn" role="tab" data-tab-id="general" data-tab-target="tab-seo-general" aria-selected="true" aria-controls="tab-seo-general">
+    تنظیمات عمومی
+  </button>
+  <button type="button" class="panel-tab-btn" role="tab" data-tab-id="pages" data-tab-target="tab-seo-pages" aria-selected="false" aria-controls="tab-seo-pages">
+    تنظیمات صفحات <span class="tab-count">{{ overrides|length|fa_int }}</span>
+  </button>
+</div>
+
+<section id="tab-seo-general" class="panel-tab-panel" role="tabpanel" aria-label="تنظیمات عمومی سئو">
+<div class="panel-card" style="max-width: 980px;">
+  <p class="muted" style="margin-bottom: 20px;">همهٔ تنظیمات پایهٔ سئو، اشتراک‌گذاری، ایندکس و ابزارهای تحلیلی را از همین‌جا مدیریت کن.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+    <h3 class="panel-section-title">عمومی</h3>
+    <div class="seo-grid">
+      <div class="form-group"><label for="{{ form.site_name.id_for_label }}">{{ form.site_name.label }}</label>{{ form.site_name }}{% for e in form.site_name.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group"><label for="{{ form.default_title.id_for_label }}">{{ form.default_title.label }}</label>{{ form.default_title }}{% for e in form.default_title.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group"><label for="{{ form.title_template.id_for_label }}">{{ form.title_template.label }}</label>{{ form.title_template }}<small class="muted">{{ form.title_template.help_text }}</small>{% for e in form.title_template.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group"><label for="{{ form.canonical_base.id_for_label }}">{{ form.canonical_base.label }}</label>{{ form.canonical_base }}{% for e in form.canonical_base.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group seo-full"><label for="{{ form.default_description.id_for_label }}">{{ form.default_description.label }}</label>{{ form.default_description }}{% for e in form.default_description.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}</div>
+      <div class="form-group seo-full"><label for="{{ form.default_keywords.id_for_label }}">{{ form.default_keywords.label }}</label>{{ form.default_keywords }}{% for e in form.default_keywords.errors %}<div class="form-errors">{{ e }}</div>{% endfor %}</div>
+    </div>
+
+    <h3 class="panel-section-title">ایندکس و robots</h3>
+    <div class="seo-checks">
+      <label class="check-label">{{ form.robots_index }} <span>{{ form.robots_index.label }}</span></label>
+      <label class="check-label">{{ form.robots_follow }} <span>{{ form.robots_follow.label }}</span></label>
+      <label class="check-label">{{ form.sitemap_enabled }} <span>{{ form.sitemap_enabled.label }}</span></label>
+    </div>
+    <div class="form-group"><label for="{{ form.robots_txt.id_for_label }}">{{ form.robots_txt.label }}</label>{{ form.robots_txt }}<small class="muted">اگر خالی بماند، فایل robots.txt خودکار ساخته می‌شود.</small></div>
+
+    <h3 class="panel-section-title">اشتراک‌گذاری در شبکه‌های اجتماعی</h3>
+    <div class="seo-grid">
+      <div class="form-group"><label for="{{ form.og_title.id_for_label }}">{{ form.og_title.label }}</label>{{ form.og_title }}</div>
+      <div class="form-group"><label for="{{ form.twitter_site.id_for_label }}">{{ form.twitter_site.label }}</label>{{ form.twitter_site }}</div>
+      <div class="form-group seo-full"><label for="{{ form.og_description.id_for_label }}">{{ form.og_description.label }}</label>{{ form.og_description }}</div>
+      <div class="form-group"><label for="{{ form.og_image.id_for_label }}">{{ form.og_image.label }}</label>{{ form.og_image }}{% if setting.og_image %}<small class="muted">تصویر فعلی ثبت شده است.</small>{% endif %}</div>
+      <div class="form-group"><label for="{{ form.twitter_card.id_for_label }}">{{ form.twitter_card.label }}</label>{{ form.twitter_card }}</div>
+    </div>
+
+    <h3 class="panel-section-title">تأیید مالکیت و ابزارهای تحلیلی</h3>
+    <div class="seo-grid">
+      <div class="form-group"><label for="{{ form.google_verification.id_for_label }}">{{ form.google_verification.label }}</label>{{ form.google_verification }}</div>
+      <div class="form-group"><label for="{{ form.bing_verification.id_for_label }}">{{ form.bing_verification.label }}</label>{{ form.bing_verification }}</div>
+      <div class="form-group"><label for="{{ form.ga_measurement_id.id_for_label }}">{{ form.ga_measurement_id.label }}</label>{{ form.ga_measurement_id }}</div>
+      <div class="form-group"><label for="{{ form.gtm_id.id_for_label }}">{{ form.gtm_id.label }}</label>{{ form.gtm_id }}</div>
+    </div>
+
+    <h3 class="panel-section-title">پیشرفته</h3>
+    <div class="seo-checks">
+      <label class="check-label">{{ form.structured_data }} <span>{{ form.structured_data.label }}</span></label>
+    </div>
+    <div class="form-group"><label for="{{ form.custom_head.id_for_label }}">{{ form.custom_head.label }}</label>{{ form.custom_head }}<small class="muted">در همهٔ صفحات دقیقاً داخل &lt;head&gt; قرار می‌گیرد.</small></div>
+
+    <div style="display: flex; gap: 10px; margin-top: 24px;">
+      <button type="submit" class="btn btn-primary">ذخیره تنظیمات</button>
+      <a href="{% url 'panel_seo' %}" class="btn btn-ghost">لغو تغییرات</a>
+    </div>
+  </form>
+  </div>
+</section>
+
+<section id="tab-seo-pages" class="panel-tab-panel" role="tabpanel" aria-label="تنظیمات سئوی صفحات" hidden>
+  <div class="panel-card" style="max-width: 980px;">
+    <div class="panel-list-toolbar">
+      <p class="muted" style="margin: 0;">برای هر مسیر (مثل <code>/about/</code>) می‌توانی عنوان، توضیح، تصویر اشتراک یا noindex جداگانه تعریف کنی. صفحاتی که تنظیم اختصاصی ندارند از «تنظیمات عمومی» استفاده می‌کنند.</p>
+      <a href="{% url 'panel_seo_override_add' %}" class="btn btn-primary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        افزودن تنظیم صفحه
+      </a>
+    </div>
+    <div class="panel-table-wrap">
+    <table class="panel-table">
+      <thead><tr><th>مسیر</th><th>عنوان</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody>
+        {% for override in overrides %}
+        <tr>
+          <td><b>{{ override.path }}</b></td>
+          <td class="muted">{{ override.title|default:'—' }}</td>
+          <td>{% if override.is_active %}<span class="status-pill status-paid">فعال</span>{% else %}<span class="status-pill status-cancelled">غیرفعال</span>{% endif %}{% if override.noindex %} <span class="status-pill status-pending">noindex</span>{% endif %}</td>
+          <td class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'panel_seo_override_edit' override.pk %}">ویرایش</a>
+            <form method="post" action="{% url 'panel_seo_override_delete' override.pk %}" style="display: inline;" onsubmit="return confirm('تنظیم سئوی «{{ override.path|escapejs }}» حذف شود؟')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">
+          <div class="panel-empty">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <p>تنظیم اختصاصی برای صفحه‌ای ثبت نشده است.<br>با «افزودن تنظیم صفحه» برای هر مسیر، عنوان و توضیح جداگانه تعریف کن؛ ذخیرهٔ تنظیمات عمومی، تنظیم اختصاصی صفحه نمی‌سازد.</p>
+            <a href="{% url 'panel_seo_override_add' %}" class="btn btn-primary btn-sm">افزودن اولین تنظیم صفحه</a>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+{% endblock %}

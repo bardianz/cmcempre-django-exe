@@ -1,0 +1,9 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block title %}عوامل و دست‌اندرکاران | پنل مدیریت{% endblock %}
+{% block panel_title %}عوامل و دست‌اندرکاران{% endblock %}
+
+{% block panel_content %}
+{% include 'panel/partials/list_table.html' with items=items columns=columns q=q paginator=paginator q_param='q' page_param='page' add_url=columns.add_url add_label='افزودن عامل' empty_message='هنوز عاملی ثبت نشده است؛ نویسندگان، طراحان و ناشران را اینجا اضافه کنید.' empty_action_url='panel_creator_add' empty_action_label='افزودن اولین عامل' %}
+{% endblock %}

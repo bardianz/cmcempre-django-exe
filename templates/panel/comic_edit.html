@@ -1,0 +1,226 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block title %}{{ title }} | پنل مدیریت{% endblock %}
+{% block panel_title %}{{ title }}{% endblock %}
+
+{% block topbar_actions %}
+{% if comic %}
+<a href="{% url 'comic_detail' comic.slug %}" target="_blank" class="btn btn-ghost btn-sm">مشاهده در سایت</a>
+{% endif %}
+<a href="{% url 'panel_comics' %}" class="btn btn-ghost btn-sm">بازگشت به کامیک‌ها</a>
+{% endblock %}
+
+{% block panel_content %}
+<div class="panel-tabs" role="tablist" data-tab-group="comic-edit" aria-label="اطلاعات، فصل‌ها و عوامل کامیک">
+  <button type="button" class="panel-tab-btn{% if active_tab == 'info' %} active{% endif %}" role="tab" data-tab-id="info" data-tab-target="tab-comic-info" aria-selected="{% if active_tab == 'info' %}true{% else %}false{% endif %}" aria-controls="tab-comic-info">
+    اطلاعات کامیک
+  </button>
+  {% if comic %}
+  <button type="button" class="panel-tab-btn{% if active_tab == 'seasons' %} active{% endif %}" role="tab" data-tab-id="seasons" data-tab-target="tab-comic-seasons" aria-selected="{% if active_tab == 'seasons' %}true{% else %}false{% endif %}" aria-controls="tab-comic-seasons">
+    فصل‌ها و اپیزودها <span class="tab-count">{{ seasons|length|fa_int }}</span>
+  </button>
+  <button type="button" class="panel-tab-btn{% if active_tab == 'credits' %} active{% endif %}" role="tab" data-tab-id="credits" data-tab-target="tab-comic-credits" aria-selected="{% if active_tab == 'credits' %}true{% else %}false{% endif %}" aria-controls="tab-comic-credits">
+    عوامل و دست‌اندرکاران <span class="tab-count">{{ credits|length|fa_int }}</span>
+  </button>
+  {% endif %}
+</div>
+
+<section id="tab-comic-info" class="panel-tab-panel" role="tabpanel" aria-label="اطلاعات کامیک"{% if active_tab != 'info' %} hidden{% endif %}>
+  <div class="panel-card panel-form-card">
+    {% if comic and comic.cover %}
+    <div class="panel-cover-preview">
+      <img src="{{ comic.cover.url }}" alt="{{ comic.cover_alt|default:comic.title }}">
+      <div class="panel-cover-meta">
+        <b>کاور فعلی</b>
+        <p class="muted">فایل جدید را از همین‌جا انتخاب کن. اگر خالی بگذاری، همین تصویر باقی می‌ماند.</p>
+      </div>
+      <div class="panel-cover-upload">
+        <label for="{{ form.cover.id_for_label }}">تغییر کاور</label>
+        {{ form.cover }}
+        {% if form.cover.help_text %}<small class="muted">{{ form.cover.help_text }}</small>{% endif %}
+        {% for error in form.cover.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% for field in form %}
+      {% if field.name == 'cover' and comic and comic.cover %}{% else %}
+      {% if field.field.widget.input_type == 'checkbox' %}
+      <div class="form-group check-row">
+        <label class="check-label">{{ field }} <span>{{ field.label }}</span></label>
+        {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+      </div>
+      {% else %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+      </div>
+      {% endif %}
+      {% endif %}
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">ذخیره اطلاعات کامیک</button>
+        <a href="{% url 'panel_comics' %}" class="btn btn-ghost">انصراف</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if comic %}
+<section id="tab-comic-seasons" class="panel-tab-panel" role="tabpanel" aria-label="فصل‌ها و اپیزودها"{% if active_tab != 'seasons' %} hidden{% endif %}>
+  <div class="panel-card">
+    <h3>افزودن فصل</h3>
+    <p class="muted" style="margin-bottom: 16px;">هر کامیک می‌تواند چند فصل داشته باشد و هر فصل شامل چند اپیزود است. برای کامیک تک‌شماره نیازی به ساخت فصل نیست.</p>
+    <form method="post" action="{% url 'panel_season_add' comic.pk %}">
+      {% csrf_token %}
+      <div class="panel-grid-2">
+        <div class="form-group">
+          <label for="{{ season_form.number.id_for_label }}">{{ season_form.number.label }}</label>
+          {{ season_form.number }}
+        </div>
+        <div class="form-group">
+          <label for="{{ season_form.title.id_for_label }}">{{ season_form.title.label }}</label>
+          {{ season_form.title }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="{{ season_form.description.id_for_label }}">{{ season_form.description.label }}</label>
+        {{ season_form.description }}
+      </div>
+      <label class="check-label" style="margin-bottom: 16px;">{{ season_form.is_published }} <span>{{ season_form.is_published.label }}</span></label>
+      <button type="submit" class="btn btn-primary btn-sm">افزودن فصل</button>
+    </form>
+  </div>
+
+  {% for season in seasons %}
+  <div class="panel-card panel-season-card">
+    <div class="panel-season-head">
+      <div>
+        <b>{{ season.display_title }}</b>
+        {% if season.is_published %}<span class="status-pill status-paid">منتشر شده</span>{% else %}<span class="status-pill status-cancelled">پیش‌نویس</span>{% endif %}
+        <span class="muted">{{ season.episodes.all|length|fa_int }} قسمت</span>
+      </div>
+      <div class="row-actions">
+        <a class="btn btn-primary btn-sm" href="{% url 'panel_episode_add' season.pk %}">افزودن اپیزود</a>
+        <a class="btn btn-ghost btn-sm" href="{% url 'panel_season_edit' season.pk %}">ویرایش</a>
+        <form method="post" action="{% url 'panel_season_toggle' season.pk %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm">{% if season.is_published %}پیش‌نویس کن{% else %}منتشر کن{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'panel_season_delete' season.pk %}" style="display: inline;" onsubmit="return confirm('فصل «{{ season.display_title|escapejs }}» و همه اپیزودهایش حذف شوند؟')">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف فصل</button>
+        </form>
+      </div>
+    </div>
+    {% if season.description %}<p class="muted">{{ season.description }}</p>{% endif %}
+    <div class="panel-table-wrap">
+      <table class="panel-table">
+        <thead>
+          <tr><th>#</th><th>عنوان اپیزود</th><th>لینک مطالعه</th><th>صفحات</th><th>وضعیت</th><th>عملیات</th></tr>
+        </thead>
+        <tbody>
+          {% for episode in season.episodes.all %}
+          <tr>
+            <td class="muted">{{ episode.number|fa_int }}</td>
+            <td><b>{{ episode.title }}</b>{% if episode.description %}<br><span class="muted small-text">{{ episode.description|truncatechars:70 }}</span>{% endif %}</td>
+            <td class="muted">
+              {% if episode.download_url %}
+              <span class="file-name" dir="ltr">{{ episode.download_url }}</span>
+              {% elif episode.file %}
+              <span class="file-name" dir="ltr">{{ episode.file.name }} (قدیمی)</span>
+              {% else %}—{% endif %}
+            </td>
+            <td class="muted">{% if episode.page_count %}{{ episode.page_count|fa_int }}{% else %}—{% endif %}</td>
+            <td>{% if episode.is_published %}<span class="status-pill status-paid">منتشر شده</span>{% else %}<span class="status-pill status-cancelled">پیش‌نویس</span>{% endif %}</td>
+            <td class="row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'reader_episode' comic.slug episode.pk %}" target="_blank">مطالعه</a>
+              <a class="btn btn-ghost btn-sm" href="{% url 'panel_episode_edit' episode.pk %}">ویرایش</a>
+              <form method="post" action="{% url 'panel_episode_toggle' episode.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm">{% if episode.is_published %}پیش‌نویس کن{% else %}منتشر کن{% endif %}</button>
+              </form>
+              <form method="post" action="{% url 'panel_episode_delete' episode.pk %}" style="display: inline;" onsubmit="return confirm('اپیزود «{{ episode.title|escapejs }}» حذف شود؟')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6"><div class="panel-empty"><p>هنوز اپیزودی برای این فصل ثبت نشده است.</p><a href="{% url 'panel_episode_add' season.pk %}" class="btn btn-primary btn-sm">افزودن اولین اپیزود</a></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% empty %}
+  <div class="panel-card"><div class="panel-empty"><p>هنوز فصلی برای این کامیک نساخته‌اید.</p></div></div>
+  {% endfor %}
+</section>
+
+<section id="tab-comic-credits" class="panel-tab-panel" role="tabpanel" aria-label="عوامل و دست‌اندرکاران"{% if active_tab != 'credits' %} hidden{% endif %}>
+  <div class="panel-card">
+    <h3>افزودن عامل به این کامیک</h3>
+    <p class="muted" style="margin-bottom: 16px;">نویسنده، طراح، رنگ‌آمیز، مترجم، ناشر و بقیه عوامل را اینجا به کامیک متصل کنید. اگر عامل موردنظر وجود ندارد، ابتدا از بخش <a href="{% url 'panel_creators' %}" class="text-link">عوامل</a> او را بسازید.</p>
+    <form method="post" action="{% url 'panel_credit_add' comic.pk %}">
+      {% csrf_token %}
+      <div class="inline-form">
+        <div class="form-group">
+          <label for="{{ credit_form.creator.id_for_label }}">{{ credit_form.creator.label }}</label>
+          {{ credit_form.creator }}
+        </div>
+        <div class="form-group">
+          <label for="{{ credit_form.role.id_for_label }}">{{ credit_form.role.label }}</label>
+          {{ credit_form.role }}
+        </div>
+        <div class="form-group">
+          <label for="{{ credit_form.order.id_for_label }}">{{ credit_form.order.label }}</label>
+          {{ credit_form.order }}
+        </div>
+        <button type="submit" class="btn btn-primary">افزودن</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel-card">
+    {% if credits %}
+    <div class="panel-table-wrap">
+      <table class="panel-table">
+        <thead><tr><th>عامل</th><th>نقش</th><th>ترتیب</th><th>عملیات</th></tr></thead>
+        <tbody>
+          {% for credit in credits %}
+          <tr>
+            <td>
+              {% if credit.creator.photo %}
+              <img src="{{ credit.creator.photo.url }}" class="panel-thumb round" alt="">
+              {% else %}
+              <span class="cast-avatar small">{{ credit.creator.initial }}</span>
+              {% endif %}
+              <b>{{ credit.creator.name }}</b>
+            </td>
+            <td class="muted">{{ credit.get_role_display }}</td>
+            <td class="muted">{{ credit.order|fa_int }}</td>
+            <td class="row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'panel_credit_edit' credit.pk %}">ویرایش</a>
+              <form method="post" action="{% url 'panel_credit_delete' credit.pk %}" style="display: inline;" onsubmit="return confirm('این عامل از کامیک حذف شود؟')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="panel-empty"><p>هنوز عاملی به این کامیک متصل نشده است.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

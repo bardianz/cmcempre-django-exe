@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load fa %}
+
+{% block title %}علاقه‌مندی‌ها | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <nav class="breadcrumb"><a href="{% url 'home' %}">خانه</a> / علاقه‌مندی‌ها</nav>
+  <h1>علاقه‌مندی‌های من</h1>
+  <p>کامیک‌هایی که برای مطالعه بعدی نشان کرده‌ای.</p>
+</div>
+
+{% if comics %}
+<div class="section-head">
+  <h2 class="section-title">{{ favorites_count|fa_int }} کامیک</h2>
+  <a href="{% url 'browse' 'new' %}" class="section-link">مشاهده همه کامیک‌ها</a>
+</div>
+<div class="comic-grid">
+  {% for comic in comics %}{% include 'store/partials/comic_card.html' %}{% endfor %}
+</div>
+{% include 'store/partials/pagination.html' with comics=comics %}
+{% else %}
+<div class="empty-state">
+  <svg viewBox="0 0 24 24" fill="none"><path d="M12 20.5S4 15.2 4 9.4A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.4c0 5.8-8 11.1-8 11.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <p>هنوز کامیکی به علاقه‌مندی‌ها اضافه نکرده‌ای.</p>
+  <a href="{% url 'browse' 'new' %}" class="btn btn-primary" style="margin-top: 18px;">دیدن کامیک‌ها</a>
+</div>
+{% endif %}
+{% endblock %}

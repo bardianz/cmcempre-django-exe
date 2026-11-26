@@ -1,0 +1,27 @@
+{% load fa %}
+<tr>
+  <td><a href="{% url 'panel_subscription_edit' item.pk %}" class="row-link"><b>{{ item.user.username }}</b></a></td>
+  <td class="muted">{{ item.plan.name }}</td>
+  <td>
+    {% if item.is_active %}<span class="status-pill status-paid">فعال</span>
+    {% elif item.status == 'pending' %}<span class="status-pill status-pending">در انتظار پرداخت</span>
+    {% elif item.status == 'expired' %}<span class="status-pill is-off">منقضی</span>
+    {% else %}<span class="status-pill status-cancelled">لغو شده</span>{% endif %}
+  </td>
+  <td class="muted">{% if item.starts_at %}{{ item.starts_at|jdate:'Y/m/d H:i' }}{% else %}—{% endif %}</td>
+  <td class="muted">{% if item.expires_at %}{{ item.expires_at|jdate:'Y/m/d H:i' }}{% else %}—{% endif %}</td>
+  <td class="muted">{% if item.payment_ref_id %}{{ item.payment_ref_id }}{% elif item.payment_track_id %}{{ item.payment_track_id }}{% else %}—{% endif %}</td>
+  <td class="row-actions">
+    {% if not item.is_active %}
+    <form method="post" action="{% url 'panel_subscription_activate' item.pk %}" style="display: inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-sm">فعال‌سازی</button>
+    </form>
+    {% endif %}
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel_subscription_edit' item.pk %}">ویرایش</a>
+    <form method="post" action="{% url 'panel_subscription_delete' item.pk %}" style="display: inline;" onsubmit="return confirm('اشتراک «{{ item.user.username|escapejs }}» حذف شود؟')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+    </form>
+  </td>
+</tr>

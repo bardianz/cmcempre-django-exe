@@ -1,0 +1,14 @@
+{% load fa %}
+{% if comics.paginator.num_pages > 1 %}
+<nav class="pagination">
+  {% if comics.has_previous %}<a href="?{% if q %}q={{ q|urlencode }}&{% endif %}{{ page_param|default:'page' }}={{ comics.previous_page_number }}">صفحه قبل</a>{% endif %}
+  {% for n in comics.paginator.page_range %}
+    {% if n == comics.number %}
+      <span class="page-current">{{ n|fa_int }}</span>
+    {% else %}
+      <a href="?{% if q %}q={{ q|urlencode }}&{% endif %}{{ page_param|default:'page' }}={{ n }}">{{ n|fa_int }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if comics.has_next %}<a href="?{% if q %}q={{ q|urlencode }}&{% endif %}{{ page_param|default:'page' }}={{ comics.next_page_number }}">صفحه بعد</a>{% endif %}
+</nav>
+{% endif %}

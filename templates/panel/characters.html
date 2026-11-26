@@ -1,0 +1,9 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block title %}شخصیت‌ها | پنل مدیریت{% endblock %}
+{% block panel_title %}شخصیت‌ها{% endblock %}
+
+{% block panel_content %}
+{% include 'panel/partials/list_table.html' with items=characters_items columns=characters_columns q=q paginator=characters_items.paginator q_param='q' page_param='page' add_url='panel_character_add' add_label='افزودن شخصیت' empty_message='هنوز شخصیتی ثبت نشده است؛ شخصیت‌های هر کامیک را اضافه کنید تا در صفحه شخصیت و جستجو نمایش داده شوند.' empty_action_url='panel_character_add' empty_action_label='افزودن اولین شخصیت' %}
+{% endblock %}

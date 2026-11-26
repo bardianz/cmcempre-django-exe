@@ -1,0 +1,61 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block panel_title %}داشبورد{% endblock %}
+
+{% block panel_content %}
+<div class="panel-stats">
+  {% for label, count, url_name, color, icon in stats %}
+  <a href="{% url url_name %}" class="panel-stat-card {{ color }}">
+    <span class="panel-stat-icon">
+      {% if icon == 'comics' %}
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 6.5C10.2 4.9 7.6 4.5 4 5.2v13.4c3.6-.7 6.2-.3 8 1.1 1.8-1.4 4.4-1.8 8-1.1V5.2c-3.6-.7-6.2-.3-8 1.3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      {% elif icon == 'orders' %}
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10V6a3 3 0 0 1 6 0v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      {% elif icon == 'users' %}
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c1.4-3 4-4.5 6-4.5s4.6 1.5 6 4.5M14.5 14.5c2.6.3 4.2 1.7 5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      {% elif icon == 'subscriptions' %}
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5 8 5l4 3.5L16 5l4 3.5V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8 13 2.5 2.5L16 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      {% elif icon == 'creators' %}
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      {% elif icon == 'groups' %}
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      {% else %}
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      {% endif %}
+    </span>
+    <b>{{ count|fa_int }}</b>
+    <span>{{ label }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="panel-grid-2">
+  <div class="panel-card">
+    <h3>اشتراک‌های اخیر</h3>
+    {% for subscription in recent_subscriptions %}
+    <a href="{% url 'panel_subscription_edit' subscription.pk %}" class="panel-order-line panel-line-link">
+      <span class="panel-order-id">{{ subscription.user.username }}</span>
+      <span>{{ subscription.plan.name }}</span>
+      <span class="status-pill {% if subscription.is_active %}status-paid{% elif subscription.status == 'pending' %}status-pending{% else %}status-cancelled{% endif %}">{{ subscription.get_status_display }}</span>
+      <b>{% if subscription.expires_at %}{{ subscription.expires_at|jdate:'Y/m/d' }}{% else %}—{% endif %}</b>
+    </a>
+    {% empty %}
+    <p class="muted">هنوز اشتراکی ثبت نشده.</p>
+    {% endfor %}
+  </div>
+
+  <div class="panel-card">
+    <h3>پرکاربردترین گروه‌ها</h3>
+    {% for group in top_groups %}
+    <a href="{% url 'panel_group_edit' group.pk %}" class="panel-order-line panel-line-link">
+      <span class="cat-icon small c-purple" style="width: 34px; height: 34px; font-size: 15px; border-radius: 10px;">{{ group.name|slice:':1' }}</span>
+      <span>{{ group.name }}</span>
+      <b>{{ group.n|fa_int }} کامیک</b>
+    </a>
+    {% empty %}
+    <p class="muted">هنوز گروهی ساخته نشده.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% load fa %}
+<tr>
+  <td><a href="{% url 'panel_collection_edit' item.pk %}" class="row-link"><b>{{ item.title }}</b></a></td>
+  <td class="muted">{{ item.n|fa_int }}</td>
+  <td>{% if item.is_active %}<span class="status-pill status-paid">فعال</span>{% else %}<span class="status-pill status-cancelled">غیرفعال</span>{% endif %}</td>
+  <td class="muted">{{ item.order|fa_int }}</td>
+  <td class="row-actions">
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel_collection_items' item.pk %}">ترتیب کامیک‌ها</a>
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel_collection_edit' item.pk %}">ویرایش</a>
+    <form method="post" action="{% url 'panel_collection_delete' item.pk %}" style="display: inline;" onsubmit="return confirm('کالکشن «{{ item.title|escapejs }}» حذف شود؟')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+    </form>
+  </td>
+</tr>

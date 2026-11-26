@@ -1,0 +1,12 @@
+{% with id=widget.attrs.id %}
+<div{% if id %} id="{{ id }}"{% endif %} class="checkbox-select{% if widget.attrs.class %} {{ widget.attrs.class }}{% endif %}">
+  {% for group, options, index in widget.optgroups %}
+    {% for option in options %}
+      <label class="check-label"{% if option.attrs.id %} for="{{ option.attrs.id }}"{% endif %}>
+        <input type="{{ option.type }}" name="{{ option.name }}" value="{{ option.value }}"{% if option.attrs.id %} id="{{ option.attrs.id }}"{% endif %}{% if option.selected %} checked{% endif %}>
+        <span>{{ option.label }}</span>
+      </label>
+    {% endfor %}
+  {% endfor %}
+</div>
+{% endwith %}

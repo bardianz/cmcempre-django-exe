@@ -1,0 +1,14 @@
+{% load fa %}
+<tr>
+  <td><a href="{% url 'panel_label_edit' item.pk %}" class="row-link"><span class="comic-label" style="background: {{ item.color }}; color: {{ item.text_color }};">{{ item.name }}</span></a></td>
+  <td class="muted">{{ item.comics.count|fa_int }}</td>
+  <td>{% if item.is_active %}<span class="status-pill status-paid">فعال</span>{% else %}<span class="status-pill status-cancelled">غیرفعال</span>{% endif %}</td>
+  <td class="muted"><span class="color-dot" style="background: {{ item.color }};"></span> {{ item.color }}</td>
+  <td class="row-actions">
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel_label_edit' item.pk %}">ویرایش</a>
+    <form method="post" action="{% url 'panel_label_delete' item.pk %}" style="display: inline;" onsubmit="return confirm('برچسب «{{ item.name|escapejs }}» حذف شود؟')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+    </form>
+  </td>
+</tr>

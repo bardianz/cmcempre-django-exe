@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load fa %}
+
+{% block title %}اشتراک | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <nav class="breadcrumb"><a href="{% url 'home' %}">خانه</a> / اشتراک</nav>
+  <h1>اشتراک کمیک امپایر</h1>
+  <p>با یک اشتراک، کل آرشیو کامیک‌ها و خواننده آنلاین را در اختیار داشته باش.</p>
+</div>
+
+{% if subscription %}
+<div class="subscription-status-card">
+  <span class="subscription-status-icon">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5 8 5l4 3.5L16 5l4 3.5V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8 13 2.5 2.5L16 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+  <div>
+    <b>اشتراک فعال: {{ subscription.plan.name }}</b>
+    <span class="muted">تا {{ subscription.expires_at|jdate:'Y/m/d' }} فعال است.</span>
+  </div>
+  <a href="{% url 'favorites' %}" class="btn btn-ghost btn-sm">شروع مطالعه</a>
+</div>
+{% endif %}
+
+<div class="plan-grid">
+  {% for plan in plans %}
+  <article class="plan-card{% if forloop.counter == 2 %} featured{% endif %}">
+    {% if forloop.counter == 2 %}<span class="plan-badge">پیشنهاد ما</span>{% endif %}
+    <span class="plan-duration">{{ plan.duration_label }}</span>
+    <h3>{{ plan.name }}</h3>
+    <div class="plan-price">{{ plan.price|fa_int }} <small>تومان</small></div>
+    {% if plan.description %}<p class="plan-desc">{{ plan.description }}</p>{% endif %}
+    <ul class="plan-features">
+      <li>دسترسی کامل به آرشیو کامیک‌ها</li>
+      <li>خواننده آنلاین CBR، CBZ، ZIP و PDF</li>
+      <li>ذخیره پیشرفت مطالعه و ادامه از همان صفحه</li>
+      <li>ذخیره کامیک‌ها در علاقه‌مندی‌ها</li>
+    </ul>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'subscribe' plan.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-block">انتخاب این اشتراک</button>
+    </form>
+    {% else %}
+    <a href="{% url 'login' %}?next={% url 'subscription_plans' %}" class="btn btn-primary btn-block">ورود و خرید اشتراک</a>
+    {% endif %}
+  </article>
+  {% empty %}
+  <div class="empty-state"><p>هنوز پلن اشتراکی تعریف نشده است.</p></div>
+  {% endfor %}
+</div>
+
+<p class="muted subscription-note">پرداخت امن از طریق درگاه زیبال انجام می‌شود و پس از تأیید، اشتراک بلافاصله فعال می‌گردد. اشتراک‌ها تمدید خودکار ندارند.</p>
+{% endblock %}

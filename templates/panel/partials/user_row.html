@@ -1,0 +1,18 @@
+{% load fa %}
+<tr>
+  <td><a href="{% url 'panel_user_edit' item.pk %}" class="row-link"><b>{{ item.username }}</b></a></td>
+  <td class="muted">{{ item.email|default:'—' }}</td>
+  <td>
+    {% if item.is_active %}<span class="status-pill status-paid">فعال</span>{% else %}<span class="status-pill status-cancelled">غیرفعال</span>{% endif %}
+    {% if item.is_staff %}<span class="status-pill status-pending" style="margin-inline-start: 4px;">مدیر</span>{% endif %}
+  </td>
+  <td class="muted">{{ item.date_joined|jdate:'Y/m/d' }}</td>
+  <td class="muted">{{ item.subscriptions.count|fa_int }}</td>
+  <td class="row-actions">
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel_user_edit' item.pk %}">ویرایش</a>
+    <form method="post" action="{% url 'panel_user_delete' item.pk %}" style="display: inline;" onsubmit="return confirm('کاربر «{{ item.username|escapejs }}» حذف شود؟ همه اشتراک‌هایش هم حذف می‌شود.')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+    </form>
+  </td>
+</tr>

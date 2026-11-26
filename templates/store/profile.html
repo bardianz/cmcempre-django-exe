@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load fa %}
+
+{% block title %}پروفایل | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <nav class="breadcrumb"><a href="{% url 'home' %}">خانه</a> / پروفایل</nav>
+  <h1>پروفایل من</h1>
+</div>
+
+<div class="profile-card">
+  <span class="profile-avatar">{{ user.username|slice:':1' }}</span>
+  <div class="profile-info">
+    <h2>{{ user.username }}</h2>
+    {% if user.email %}<p>{{ user.email }}</p>{% endif %}
+    <p class="profile-joined">عضو از {{ user.date_joined|jdate:'Y/m/d'|fa_int }}</p>
+  </div>
+</div>
+
+<div class="profile-stats">
+  <div class="profile-stat">
+    <b>{{ favorites_count|fa_int }}</b>
+    <span>کامیک در علاقه‌مندی‌ها</span>
+  </div>
+  <div class="profile-stat">
+    {% if subscription %}
+    <b>{{ subscription.expires_at|jdate:'Y/m/d' }}</b>
+    <span>اشتراک فعال تا</span>
+    {% else %}
+    <b>—</b>
+    <span>اشتراک فعال نداری</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="profile-actions">
+  <a href="{% url 'favorites' %}" class="btn btn-primary">علاقه‌مندی‌های من</a>
+  <a href="{% url 'subscription_plans' %}" class="btn btn-ghost">مدیریت اشتراک</a>
+</div>
+{% endblock %}

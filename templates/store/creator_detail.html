@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load fa %}
+
+{% block title %}{{ creator.name }} | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <nav class="breadcrumb"><a href="{% url 'home' %}">خانه</a> / عوامل / {{ creator.name }}</nav>
+  <h1>{{ creator.name }}</h1>
+</div>
+
+<div class="creator-profile">
+  {% if creator.photo %}
+  <img src="{{ creator.photo.url }}" alt="{{ creator.photo_alt|default:creator.name }}" class="creator-photo">
+  {% else %}
+  <span class="creator-avatar">{{ creator.initial }}</span>
+  {% endif %}
+  <div class="creator-info">
+    <span class="team-role">{{ creator.get_role_display }}</span>
+    {% if creator.bio %}<p>{{ creator.bio|linebreaksbr }}</p>{% else %}<p class="muted">بیوگرافی ثبت نشده است.</p>{% endif %}
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head"><h2 class="section-title">کامیک‌های مرتبط</h2></div>
+  {% if credits %}
+  <div class="credit-list">
+    {% for credit in credits %}
+    <a href="{% url 'comic_detail' credit.comic.slug %}" class="credit-row">
+      <span class="credit-role">{{ credit.get_role_display }}</span>
+      <b>{{ credit.comic.title }}</b>
+      <span class="muted">{{ credit.comic.publisher_title }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><p>هنوز کامیکی به این عامل متصل نشده است.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

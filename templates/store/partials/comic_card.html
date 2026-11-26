@@ -1,0 +1,38 @@
+{% load fa %}
+<article class="comic-card">
+  <div class="comic-cover-wrap">
+    <a href="{% url 'comic_detail' comic.slug %}">
+      <img src="{{ comic.cover.url }}" alt="{{ comic.cover_alt|default:comic.title }}" class="comic-cover" loading="lazy">
+    </a>
+    {% if comic.season_count %}
+      <span class="cover-badge seasons">{{ comic.season_count|fa_int }} فصل</span>
+    {% elif comic.is_featured %}
+      <span class="cover-badge featured">ویژه</span>
+    {% endif %}
+    {% if comic.labels.all %}
+    <div class="comic-labels">
+      {% for label in comic.labels.all %}{% if label.is_active %}<span class="comic-label" style="background: {{ label.color }}; color: {{ label.text_color }};">{{ label.name }}</span>{% endif %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="comic-body">
+    {% if comic.publisher_title %}<span class="comic-cat">{{ comic.publisher_title }}</span>{% endif %}
+    <h3 class="comic-title"><a href="{% url 'comic_detail' comic.slug %}">{{ comic.title }}</a></h3>
+    <div class="comic-meta">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 5.5C10.2 4 7.8 3.6 4.5 4.2v13.1c3.3-.6 5.7-.2 7.5 1.1 1.8-1.3 4.2-1.7 7.5-1.1V4.2c-3.3-.6-5.7-.2-7.5 1.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>{% if comic.season_count %}{{ comic.season_count|fa_int }} فصل{% else %}{{ comic.page_count|fa_int }} صفحه{% endif %}</span>
+    </div>
+    <div class="comic-card-actions">
+      <a href="{% url 'comic_detail' comic.slug %}" class="card-read-link">
+        مطالعه
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M14 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <form method="post" action="{% url 'favorite_toggle' comic.slug %}">
+        {% csrf_token %}
+        <button type="submit" class="card-favorite{% if comic.id in favorite_ids %} is-active{% endif %}" aria-label="{% if comic.id in favorite_ids %}حذف از علاقه‌مندی‌ها{% else %}افزودن به علاقه‌مندی‌ها{% endif %}">
+          <svg viewBox="0 0 24 24" fill="{% if comic.id in favorite_ids %}currentColor{% else %}none{% endif %}"><path d="M12 20.5S4 15.2 4 9.4A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.4c0 5.8-8 11.1-8 11.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load fa %}
+
+{% block title %}{{ character.name }} | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <nav class="breadcrumb"><a href="{% url 'home' %}">خانه</a> / شخصیت‌ها / {{ character.name }}</nav>
+  <h1>
+    <span class="char-avatar c-{{ character.color }}" style="width: 56px; height: 56px; font-size: 22px; flex-shrink: 0;">{% if character.image %}<img src="{{ character.image.url }}" alt="{{ character.image_alt|default:character.name }}">{% else %}{{ character.initial }}{% endif %}</span>
+    {{ character.name }}
+    <span class="chip cat-chip c-{{ character.color }}">{{ character.get_role_display }}</span>
+  </h1>
+  {% if character.description %}<p>{{ character.description }}</p>{% endif %}
+</div>
+
+{% if comics %}
+  <div class="section-head"><h2 class="section-title">کامیک‌های این شخصیت</h2></div>
+  <div class="comic-grid">
+    {% for comic in comics %}{% include 'store/partials/comic_card.html' %}{% endfor %}
+  </div>
+  {% include 'store/partials/pagination.html' %}
+{% else %}
+  <div class="empty-state"><p>هنوز کامیکی برای این شخصیت ثبت نشده.</p></div>
+{% endif %}
+{% endblock %}

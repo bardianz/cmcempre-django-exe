@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load fa %}
+
+{% block content %}
+{% for section in home_sections %}{% if section.is_active %}
+{% if section.key == 'hero' %}
+<section class="hero">
+  <img src="{% static 'img/hero.png' %}" alt="" class="hero-bg">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-badge">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.2L21 9l-5 4.4 1.6 6.6L12 16.3 6.4 20l1.6-6.6L3 9l6.6-.8L12 2z"/></svg>
+      {{ site_content.hero_badge }}
+    </span>
+    <h1>{{ site_content.hero_title }} <span>{{ site_content.hero_title_highlight }}</span></h1>
+    <p>{{ site_content.hero_subtitle }}</p>
+    <div class="hero-actions">
+      <a href="{% url 'subscription_plans' %}" class="btn btn-primary">
+        {{ site_content.hero_cta_primary }}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="{% url 'browse' 'featured' %}" class="btn btn-ghost">{{ site_content.hero_cta_secondary }}</a>
+    </div>
+    <a href="{% url 'app_page' %}" class="hero-app-btn">
+      <span class="hero-app-icon">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 8v4m0 0 2-2m-2 2-2-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="hero-app-text">
+        <b>دانلود اپلیکیشن اختصاصی کمیک‌خوان</b>
+        <span>برای اندروید و ویندوز — رایگان</span>
+      </span>
+      <svg class="hero-app-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M14 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</section>
+
+{% elif section.key == 'quick' %}
+{% comment %}
+  کارت‌های دسترسی سریع زیر هیرو موقتاً غیرفعال شده‌اند.
+  برای فعال‌سازی دوباره، فقط تگ‌های comment زیر را بردارید.
+<section class="quick-grid">
+  <a href="{% url 'browse' 'new' %}" class="quick-card c-orange">
+    <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v4l2.5 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg></span>
+    <span class="quick-info"><h3>{{ site_content.quick_new_title }}</h3><span>{{ site_content.quick_new_sub }}</span></span>
+    <span class="quick-chevron"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </a>
+  <a href="{% url 'browse' 'featured' %}" class="quick-card c-pink">
+    <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8M3 12l9-9 9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21v-6h6v6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+    <span class="quick-info"><h3>{{ site_content.quick_deals_title }}</h3><span>{{ site_content.quick_deals_sub }}</span></span>
+    <span class="quick-chevron"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </a>
+  <a href="{% url 'subscription_plans' %}" class="quick-card c-cyan">
+    <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+    <span class="quick-info"><h3>{{ site_content.quick_free_title }}</h3><span>{{ site_content.quick_free_sub }}</span></span>
+    <span class="quick-chevron"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </a>
+</section>
+{% endcomment %}
+
+{% elif section.key == 'featured' and featured %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">{{ site_content.section_featured_title }}</h2>
+    <a href="{% url 'browse' 'featured' %}" class="section-link">مشاهده همه</a>
+  </div>
+  <div class="comic-grid">
+    {% for comic in featured %}{% include 'store/partials/comic_card.html' %}{% endfor %}
+  </div>
+</section>
+
+{% elif section.key == 'publishers' and publishers %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">{{ section.title|default:'انتشارات' }}</h2>
+    <a href="{% url 'publisher_list' %}" class="section-link">مشاهده همه انتشارات‌ها</a>
+  </div>
+  <div class="entity-grid">
+    {% for publisher in publishers %}
+    <a href="{% url 'publisher_detail' publisher.slug %}" class="entity-card">
+      <span class="entity-logo">{% if publisher.logo %}<img src="{{ publisher.logo.url }}" alt="{{ publisher.logo_alt|default:publisher.name }}">{% else %}{{ publisher.initial }}{% endif %}</span>
+      <span class="entity-info">
+        <h3>{{ publisher.name }}</h3>
+        <span>{{ publisher.n|fa_int }} کامیک</span>
+      </span>
+      <span class="entity-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M14 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% elif section.key == 'characters' and characters %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">{{ site_content.section_characters_title }}</h2>
+  </div>
+  <div class="char-strip">
+    {% for character in characters %}
+    <a href="{% url 'character_detail' character.slug %}" class="char-chip c-{{ character.color }}">
+      <span class="char-avatar">{% if character.image %}<img src="{{ character.image.url }}" alt="{{ character.image_alt|default:character.name }}">{% else %}{{ character.initial }}{% endif %}</span>
+      <span>{{ character.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% elif section.key == 'groups' and groups %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">{{ section.title|default:'گروه‌ها' }}</h2>
+    <a href="{% url 'group_list' %}" class="section-link">مشاهده همه گروه‌ها</a>
+  </div>
+  <div class="entity-grid">
+    {% for group in groups %}
+    <a href="{% url 'group_detail' group.slug %}" class="entity-card">
+      <span class="entity-logo is-group">{% if group.image %}<img src="{{ group.image.url }}" alt="{{ group.image_alt|default:group.name }}">{% else %}{{ group.initial }}{% endif %}</span>
+      <span class="entity-info">
+        <h3>{{ group.name }}</h3>
+        <span>{{ group.n|fa_int }} کامیک</span>
+      </span>
+      <span class="entity-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M14 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% elif section.key == 'deals' and deals %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">{{ site_content.section_deals_title }}</h2>
+    <a href="{% url 'browse' 'deals' %}" class="section-link">مشاهده همه</a>
+  </div>
+  <div class="comic-grid">
+    {% for comic in deals %}{% include 'store/partials/comic_card.html' %}{% endfor %}
+  </div>
+</section>
+
+{% elif section.key == 'latest' and latest %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">{{ site_content.section_latest_title }}</h2>
+    <a href="{% url 'browse' 'new' %}" class="section-link">مشاهده همه</a>
+  </div>
+  <div class="comic-grid">
+    {% for comic in latest %}{% include 'store/partials/comic_card.html' %}{% endfor %}
+  </div>
+</section>
+
+{% elif section.key == 'cta' %}
+<section class="cta-banner">
+  <div>
+    <h2>{{ site_content.cta_title }}</h2>
+    <p>{{ site_content.cta_text }}</p>
+  </div>
+  <a href="{% url 'subscription_plans' %}" class="btn">{{ site_content.cta_button }}</a>
+</section>
+
+{% elif section.collection %}
+{% with collection_comics=section.collection.ordered_comics %}
+{% if collection_comics %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">{{ section.title|default:section.collection.title }}</h2>
+    <a href="{% url 'collection_detail' section.collection.slug %}" class="section-link">مشاهده همه</a>
+  </div>
+  <div class="comic-grid">
+    {% for comic in collection_comics|slice:':8' %}{% include 'store/partials/comic_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endwith %}
+{% endif %}
+{% endif %}{% endfor %}
+{% endblock %}

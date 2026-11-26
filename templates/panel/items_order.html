@@ -1,0 +1,32 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}{{ title }} | پنل مدیریت{% endblock %}
+{% block panel_title %}{{ title }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url back_url %}{{ back_params }}" class="btn btn-ghost btn-sm">بازگشت</a>
+{% endblock %}
+
+{% block panel_content %}
+<div class="panel-card" style="max-width: 820px;">
+  <p class="muted" style="margin-bottom: 18px;">برای تغییر ترتیب، هر ردیف را بگیر و جابه‌جا کن؛ ترتیب جدید خودکار ذخیره می‌شود.</p>
+  <div class="sortable-list" data-sortable data-order-url="{% url order_url object.pk %}" data-csrf="{{ csrf_token }}">
+    {% for item in items %}
+    <div class="sortable-item" draggable="true" data-id="{{ item.pk }}">
+      <span class="drag-handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+      {% if item.comic.cover %}<img src="{{ item.comic.cover.url }}" alt="" class="panel-thumb">{% endif %}
+      <div class="sortable-info">
+        <b>{{ item.comic.title }}</b>
+        <span class="muted">{{ item.comic.publisher_title }}</span>
+      </div>
+      <form method="post" action="{% url remove_url object.pk item.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+      </form>
+    </div>
+    {% empty %}
+    <p class="muted" style="text-align: center; padding: 28px;">هنوز کامیکی اضافه نشده است.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

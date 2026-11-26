@@ -1,0 +1,267 @@
+{% extends 'panel/base.html' %}
+{% load fa %}
+
+{% block title %}محتوای سایت | پنل مدیریت{% endblock %}
+{% block panel_title %}محتوای سایت{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'home' %}" target="_blank" class="btn btn-ghost btn-sm">مشاهده صفحه اصلی</a>
+{% endblock %}
+
+{% block panel_content %}
+<div class="panel-card panel-form-card panel-form-card-wide">
+  <p class="muted" style="margin-bottom: 18px;">متن‌های سایت را همین‌جا ویرایش کن؛ تغییرات بلافاصله در سایت اعمال می‌شود.</p>
+
+  <div class="panel-tabs" role="tablist" data-tab-group="content" aria-label="بخش‌های محتوای سایت">
+    <button type="button" class="panel-tab-btn" role="tab" data-tab-id="home" data-tab-target="tab-content-home tab-content-custom" aria-selected="true" aria-controls="tab-content-home tab-content-custom">
+      سکشن‌های صفحه اصلی
+    </button>
+    <button type="button" class="panel-tab-btn" role="tab" data-tab-id="pages" data-tab-target="tab-content-pages tab-content-app-download" aria-selected="false" aria-controls="tab-content-pages tab-content-app-download">
+      صفحات دیگر
+    </button>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="tab" value="home" id="contentTabInput">
+
+    <section id="tab-content-home" class="panel-tab-panel" role="tabpanel" aria-label="سکشن‌های صفحه اصلی">
+      <div class="content-editor" id="contentEditor">
+        <div class="content-editor-bar">
+          <button class="content-sidebar-toggle" id="contentSidebarToggle" type="button" aria-controls="contentSidebar" aria-expanded="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            بخش‌های صفحه اصلی
+          </button>
+          <span class="content-current" id="contentCurrent">{{ home_sections.0.title }}</span>
+        </div>
+        <div class="content-editor-body">
+          <nav class="content-sidebar" id="contentSidebar" role="tablist" aria-label="بخش‌های صفحه اصلی">
+            {% for section in home_sections %}
+            <button class="content-nav-item{% if forloop.first %} active{% endif %}" id="content-tab-{{ forloop.counter0 }}" type="button" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="content-panel-{{ forloop.counter0 }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-content-tab="{{ forloop.counter0 }}" data-title="{{ section.title }}">
+              {{ section.title }}
+            </button>
+            {% endfor %}
+          </nav>
+          <div class="content-main">
+            {% for section in home_sections %}
+            <section class="content-section{% if forloop.first %} active{% endif %}" id="content-panel-{{ forloop.counter0 }}" role="tabpanel" aria-labelledby="content-tab-{{ forloop.counter0 }}" data-content-panel="{{ forloop.counter0 }}" {% if not forloop.first %}hidden{% endif %}>
+              <h3 class="panel-section-title">{{ section.title }}</h3>
+              {% if section.toggle %}
+              <label class="check-label panel-vis-toggle">
+                <input type="hidden" name="{{ section.toggle.name }}" value="0">
+                {{ section.toggle }}
+                <span>{{ section.toggle.label }}</span>
+              </label>
+              {% endif %}
+              {% for label, field in section.pairs %}
+              <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+              </div>
+              {% endfor %}
+            </section>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-content-pages" class="panel-tab-panel" role="tabpanel" aria-label="صفحه‌های محتوای سایت" hidden>
+      <div class="pages-grid">
+        {% for section in page_sections %}
+        <div class="panel-sub-card">
+          <h3 class="panel-section-title">{{ section.title }}</h3>
+          {% for label, field in section.pairs %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="sticky-save-bar">
+      <button type="submit" class="btn btn-primary">ذخیره همه تغییرات</button>
+      <span class="muted">با این دکمه، متن‌های هر دو تب ذخیره می‌شود.</span>
+    </div>
+  </form>
+</div>
+
+<section id="tab-content-app-download" class="panel-tab-panel" role="tabpanel" aria-label="نسخه‌های اپلیکیشن" hidden>
+  <div class="panel-card" id="app-download" style="max-width: 980px; margin-top: 18px;">
+    <h3>آپلود نسخه جدید اپلیکیشن</h3>
+    <p class="muted" style="margin-bottom: 18px;">
+      فایل نصبی اندروید (APK) یا ویندوز (EXE) را اینجا آپلود کن. آخرین نسخه فعالِ هر پلتفرم به‌صورت خودکار در صفحه
+      <a href="{% url 'app_page' %}" target="_blank" class="text-link">دانلود اپلیکیشن</a>
+      نمایش داده می‌شود و دکمه‌های دانلود همان فایل را تحویل می‌دهند.
+    </p>
+
+    <div class="app-release-status">
+      <div class="app-release-status-card">
+        <span class="c-green">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 17.5a8.5 8.5 0 1 1 12 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 7v8m0 0-3.5-3.5M12 15l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+          <b>اندروید</b>
+          {% if latest_android %}
+          <span class="muted">نسخه {{ latest_android.version }} • {{ latest_android.size|default:'—' }}{% if not latest_android.is_active %} • غیرفعال{% endif %}</span>
+          {% else %}
+          <span class="muted">هنوز نسخه‌ای آپلود نشده — نسخه متنی سایت استفاده می‌شود.</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="app-release-status-card">
+        <span class="c-purple">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M9 21h6M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <b>ویندوز</b>
+          {% if latest_windows %}
+          <span class="muted">نسخه {{ latest_windows.version }} • {{ latest_windows.size|default:'—' }}{% if not latest_windows.is_active %} • غیرفعال{% endif %}</span>
+          {% else %}
+          <span class="muted">هنوز نسخه‌ای آپلود نشده — نسخه متنی سایت استفاده می‌شود.</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'panel_app_release_upload' %}" enctype="multipart/form-data" class="app-release-upload">
+      {% csrf_token %}
+      <div class="app-release-fields">
+        {% for field in app_release_form %}
+        {% if field.name != 'is_active' %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+        <label class="check-label" style="align-self: end; margin-bottom: 6px;">
+          {{ app_release_form.is_active }}
+          <span>انتشار فوری این نسخه</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary">آپلود و انتشار نسخه</button>
+    </form>
+
+    {% if app_releases %}
+    <div class="panel-table-wrap" style="margin-top: 24px;">
+      <table class="panel-table">
+        <thead>
+          <tr>
+            <th>پلتفرم</th>
+            <th>نسخه</th>
+            <th>فایل</th>
+            <th>حجم</th>
+            <th>تاریخ</th>
+            <th>وضعیت</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for release in app_releases %}
+          <tr>
+            <td><b>{{ release.get_platform_display }}</b></td>
+            <td>{{ release.version }}</td>
+            <td class="muted" style="max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ release.download_name }}</td>
+            <td class="muted">{{ release.size|default:'—' }}</td>
+            <td class="muted">{{ release.created_at|jdate:'Y/m/d H:i' }}</td>
+            <td>
+              <span class="status-pill {% if release.is_active %}is-on{% else %}is-off{% endif %}">
+                {% if release.is_active %}فعال{% else %}غیرفعال{% endif %}
+              </span>
+            </td>
+            <td class="row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'app_release_download' release.pk %}">دانلود</a>
+              <form method="post" action="{% url 'panel_app_release_toggle' release.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm">{% if release.is_active %}غیرفعال کن{% else %}فعال کن{% endif %}</button>
+              </form>
+              <form method="post" action="{% url 'panel_app_release_delete' release.pk %}" style="display: inline;" onsubmit="return confirm('نسخه {{ release.version|escapejs }} حذف شود؟ فایل آن هم پاک می‌شود.')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin-top: 22px;">هنوز نسخه‌ای آپلود نشده است.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section id="tab-content-custom" class="panel-tab-panel" role="tabpanel" aria-label="سکشن‌های سفارشی صفحه اصلی">
+  <div class="panel-card" style="max-width: 980px; margin-top: 18px;">
+    <h3>ترتیب سکشن‌ها و سکشن‌های سفارشی</h3>
+    <p class="muted" style="margin-bottom: 18px;">ترتیب نمایش بخش‌های صفحه اصلی را با درگ تعیین کن. سکشن‌های پیش‌فرض را می‌توانی غیرفعال کنی؛ سکشن سفارشی را هم می‌توانی حذف کنی.</p>
+
+    <div class="sortable-list" data-sortable data-order-url="{% url 'panel_home_sections_order' %}" data-csrf="{{ csrf_token }}">
+      {% for section in custom_sections %}
+      <div class="sortable-item" draggable="true" data-id="{{ section.pk }}">
+        <span class="drag-handle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+        <div class="sortable-info">
+          <b>{{ section.title|default:section.key }}</b>
+          <span class="muted">
+            {% if section.collection %}کالکشن: {{ section.collection.title }}{% else %}سکشن پیش‌فرض — {{ section.key }}{% endif %}
+            {% if not section.is_active %} • غیرفعال{% endif %}
+          </span>
+        </div>
+        <div class="row-actions">
+          <form method="post" action="{% url 'panel_home_section_toggle' section.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm">{% if section.is_active %}غیرفعال کن{% else %}فعال کن{% endif %}</button>
+          </form>
+          {% if section.collection %}
+          <form method="post" action="{% url 'panel_home_section_delete' section.pk %}" onsubmit="return confirm('سکشن «{{ section.title|escapejs }}» حذف شود؟')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost btn-sm btn-danger">حذف</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel-card" style="max-width: 980px; margin-top: 18px;">
+    <h3>افزودن سکشن سفارشی</h3>
+    <p class="muted" style="margin-bottom: 16px;">یک کالکشن دستی بساز و آن را به‌عنوان سکشن صفحه اصلی اضافه کن.</p>
+    {% if collections %}
+    <form method="post" action="{% url 'panel_home_sections' %}" class="inline-form">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="collection">کالکشن</label>
+        <select name="collection" id="collection" class="field" required>
+          {% for collection in collections %}<option value="{{ collection.pk }}">{{ collection.title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="title">عنوان سکشن (اختیاری)</label>
+        <input type="text" name="title" id="title" class="field" placeholder="پیش‌فرض: عنوان کالکشن">
+      </div>
+      <button type="submit" class="btn btn-primary">افزودن سکشن</button>
+    </form>
+    {% else %}
+    <p class="muted">هنوز کالکشنی نساخته‌ای. <a href="{% url 'panel_collection_add' %}" class="text-link">اول یک کالکشن بساز</a>.</p>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var group = document.querySelector('[data-tab-group="content"]');
+    var input = document.getElementById('contentTabInput');
+    if (group && input) {
+      group.addEventListener('tabchange', function (e) { input.value = e.detail.id; });
+    }
+  })();
+</script>
+{% endblock %}

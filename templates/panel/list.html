@@ -1,0 +1,8 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}{{ title }} | پنل مدیریت{% endblock %}
+{% block panel_title %}{{ title }}{% endblock %}
+
+{% block panel_content %}
+{% include 'panel/partials/list_table.html' with items=items columns=columns q=q paginator=paginator q_param='q' page_param='page' add_url=columns.add_url %}
+{% endblock %}

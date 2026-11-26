@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ site_content.about_title }} | کمیک امپایر{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <nav class="breadcrumb"><a href="{% url 'home' %}">خانه</a> / {{ site_content.about_title }}</nav>
+  <h1>{{ site_content.about_title }}</h1>
+  <p>{{ site_content.about_intro }}</p>
+</div>
+
+<section class="about-story">
+  <h2 class="section-title">{{ site_content.about_story_title }}</h2>
+  <p>{{ site_content.about_story_text }}</p>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2 class="section-title">{{ site_content.about_team_title }}</h2></div>
+  <div class="team-grid">
+    <article class="team-card">
+      <img class="team-photo" src="{% static 'img/team/abolfazl-gholinejad.jpg' %}" alt="{{ site_content.team1_name }}" loading="lazy">
+      <div class="team-info">
+        <h3>{{ site_content.team1_name }}</h3>
+        <span class="team-role">{{ site_content.team1_role }}</span>
+        <p>{{ site_content.team1_bio }}</p>
+      </div>
+    </article>
+    <article class="team-card">
+      <img class="team-photo" src="{% static 'img/team/bardia-nikbakhsh.webp' %}" alt="{{ site_content.team2_name }}" loading="lazy">
+      <div class="team-info">
+        <h3>{{ site_content.team2_name }}</h3>
+        <span class="team-role">{{ site_content.team2_role }}</span>
+        <p>{{ site_content.team2_bio }}</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2 class="section-title">چرا کمیک امپایر؟</h2></div>
+  <div class="values-grid">
+    <div class="value-card">
+      <span class="value-icon c-orange">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 5.4L20 9.2l-4.5 4 1.4 5.8L12 15.9 7.1 19l1.4-5.8L4 9.2l5.8-.8L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </span>
+      <h3>کیفیت بالا</h3>
+      <p>کامیک‌های اورجینال با کاور و فایل باکیفیت؛ تجربه‌ای نزدیک به نسخه چاپی.</p>
+    </div>
+    <div class="value-card">
+      <span class="value-icon c-cyan">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <h3>مطالعه آنلاین همیشگی</h3>
+      <p>با اشتراک فعال، آرشیو کامل و خواننده آنلاین همیشه در دسترس توست و هر وقت خواستی می‌توانی بخوانی.</p>
+    </div>
+    <div class="value-card">
+      <span class="value-icon c-pink">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2a6 6 0 0 0-12 0h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </span>
+      <h3>پشتیبانی واقعی</h3>
+      <p>تیم پشتیبانی همیشه در دسترس است؛ هر سوالی داری از صفحه تماس با ما بپرس.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div>
+    <h2>سوالی داری؟</h2>
+    <p>تیم کمیک امپایر همیشه آماده شنیدن حرف‌های توست.</p>
+  </div>
+  <a href="{% url 'contact' %}" class="btn">تماس با ما</a>
+</section>
+{% endblock %}

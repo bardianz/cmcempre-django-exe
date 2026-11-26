@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load fa %}
+
+{% block title %}{{ comic.title }} | کمیک امپایر{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" style="margin-top: 28px;">
+  <a href="{% url 'home' %}">خانه</a> /
+  {% if comic.publisher %}
+  <a href="{% url 'publisher_detail' comic.publisher.slug %}">{{ comic.publisher.name }}</a> /
+  {% elif comic.publisher_name %}
+  <span>{{ comic.publisher_name }}</span> /
+  {% endif %}
+  {{ comic.title }}
+</nav>
+
+<div class="comic-detail">
+  <div class="detail-cover">
+    <img src="{{ comic.cover.url }}" alt="{{ comic.cover_alt|default:comic.title }}">
+    {% if seasons %}<span class="cover-badge seasons">{{ seasons|length|fa_int }} فصل</span>{% endif %}
+  </div>
+
+  <div class="detail-info">
+    <div class="detail-title-row">
+      <h1>{{ comic.title }}</h1>
+      <form method="post" action="{% url 'favorite_toggle' comic.slug %}">
+        {% csrf_token %}
+        <button type="submit" class="detail-favorite{% if is_favorite %} is-active{% endif %}" aria-label="{% if is_favorite %}حذف از علاقه‌مندی‌ها{% else %}افزودن به علاقه‌مندی‌ها{% endif %}">
+          <svg viewBox="0 0 24 24" fill="{% if is_favorite %}currentColor{% else %}none{% endif %}"><path d="M12 20.5S4 15.2 4 9.4A4.4 4.4 0 0 1 12 6a4.4 4.4 0 0 1 8 3.4c0 5.8-8 11.1-8 11.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>{% if is_favorite %}در علاقه‌مندی‌ها{% else %}علاقه‌مندی{% endif %}</span>
+        </button>
+      </form>
+    </div>
+
+    {% if comic.labels.all %}
+    <div class="detail-labels">
+      {% for label in comic.labels.all %}{% if label.is_active %}<span class="comic-label" style="background: {{ label.color }}; color: {{ label.text_color }};">{{ label.name }}</span>{% endif %}{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="meta-chips">
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5.5C10.2 4 7.8 3.6 4.5 4.2v13.1c3.3-.6 5.7-.2 7.5 1.1 1.8-1.3 4.2-1.7 7.5-1.1V4.2c-3.3-.6-5.7-.2-7.5 1.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        {% if comic.page_count %}{{ comic.page_count|fa_int }} صفحه{% else %}کامیک آنلاین{% endif %}
+      </span>
+      {% if comic.publisher %}
+      <a href="{% url 'publisher_detail' comic.publisher.slug %}" class="chip">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        {{ comic.publisher.name }}
+      </a>
+      {% elif comic.publisher_name %}
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        {{ comic.publisher_name }}
+      </span>
+      {% endif %}
+      {% if comic.release_date %}
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 3v4M16 3v4M3 10h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        {{ comic.release_date|date:'Y/m/d' }}
+      </span>
+      {% endif %}
+    </div>
+
+    {% if comic.groups.all %}
+    <div class="group-chip-list">
+      {% for group in comic.groups.all %}{% if group.is_active %}
+      <a href="{% url 'group_detail' group.slug %}" class="chip">{{ group.name }}</a>
+      {% endif %}{% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="detail-desc">{{ comic.description|linebreaksbr }}</p>
+
+    {% if comic.translator or comic.cleaner or comic.typist or comic.cover_artist %}
+    <div class="comic-specs">
+      {% if comic.translator %}<div class="comic-spec"><span>مترجم</span><b>{{ comic.translator }}</b></div>{% endif %}
+      {% if comic.cleaner %}<div class="comic-spec"><span>کلینر</span><b>{{ comic.cleaner }}</b></div>{% endif %}
+      {% if comic.typist %}<div class="comic-spec"><span>تایپیست</span><b>{{ comic.typist }}</b></div>{% endif %}
+      {% if comic.cover_artist %}<div class="comic-spec"><span>کاور</span><b>{{ comic.cover_artist }}</b></div>{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="read-box">
+      {% if has_access %}
+        {% if first_episode %}
+        <a href="{% url 'reader_episode' comic.slug first_episode.pk %}" class="btn btn-primary">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H20v16H6.5A1.5 1.5 0 0 0 5 20.5v-16Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 8 5 4-5 4V8Z" fill="currentColor"/></svg>
+          شروع مطالعه
+        </a>
+        {% elif single_issue %}
+        <a href="{% url 'reader' comic.slug %}" class="btn btn-primary">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H20v16H6.5A1.5 1.5 0 0 0 5 20.5v-16Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 8 5 4-5 4V8Z" fill="currentColor"/></svg>
+          مطالعه آنلاین
+        </a>
+        {% else %}
+        <span class="muted">برای این کامیک هنوز لینک مطالعه‌ای ثبت نشده است.</span>
+        {% endif %}
+      {% else %}
+        <div class="subscription-cta">
+          <div>
+            <b>برای مطالعه این کامیک اشتراک لازم است</b>
+            <span class="muted">با یک اشتراک، به کل آرشیو و خواننده آنلاین دسترسی داری.</span>
+          </div>
+          <a href="{% url 'subscription_plans' %}" class="btn btn-primary">مشاهده اشتراک‌ها</a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if credits %}
+    <div class="cast-box">
+      <h3>
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c1.4-3 4-4.5 6-4.5s4.6 1.5 6 4.5M14.5 14.5c2.6.3 4.2 1.7 5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        عوامل این کامیک
+      </h3>
+      <div class="cast-grid">
+        {% for credit in credits %}
+        <a href="{% url 'creator_detail' credit.creator.slug %}" class="cast-card">
+          {% if credit.creator.photo %}
+          <img src="{{ credit.creator.photo.url }}" alt="{{ credit.creator.photo_alt|default:credit.creator.name }}" class="cast-photo">
+          {% else %}
+          <span class="cast-avatar">{{ credit.creator.initial }}</span>
+          {% endif %}
+          <span class="cast-info">
+            <b>{{ credit.creator.name }}</b>
+            <span>{{ credit.get_role_display }}</span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if seasons %}
+    <div class="seasons-box">
+      <h3>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7h8M8 10h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        فصل‌ها و اپیزودها
+      </h3>
+      <div class="season-list">
+        {% for season in seasons %}
+        <details class="season-card"{% if forloop.first %} open{% endif %}>
+          <summary>
+            <span>
+              <b>{{ season.display_title }}</b>
+              <span class="muted">{{ season.episodes.all|length|fa_int }} قسمت</span>
+            </span>
+            <svg viewBox="0 0 24 24" fill="none"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          {% if season.description %}<p class="season-desc">{{ season.description }}</p>{% endif %}
+          <div class="episode-list">
+            {% for episode in season.episodes.all %}
+            <div class="episode-row">
+              <span class="episode-number">{{ episode.number|fa_int }}</span>
+              <span class="episode-info">
+                <b>{{ episode.title }}</b>
+                {% if episode.description %}<span class="muted">{{ episode.description|truncatechars:90 }}</span>{% endif %}
+              </span>
+              {% if has_access %}
+              <a href="{% url 'reader_episode' comic.slug episode.pk %}" class="btn btn-primary btn-sm">مطالعه</a>
+              {% else %}
+              <a href="{% url 'subscription_plans' %}" class="btn btn-ghost btn-sm">اشتراک</a>
+              {% endif %}
+            </div>
+            {% empty %}
+            <p class="muted">هنوز اپیزودی برای این فصل ثبت نشده است.</p>
+            {% endfor %}
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if comic.characters.all %}
+    <div class="characters-box">
+      <h3>
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c1.4-3 4-4.5 6-4.5s4.6 1.5 6 4.5M14.5 14.5c2.6.3 4.2 1.7 5 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        شخصیت‌های حاضر در این کامیک
+      </h3>
+      <div class="char-list">
+        {% for character in comic.characters.all %}
+        <a href="{% url 'character_detail' character.slug %}" class="char-item c-{{ character.color }}">
+          <span class="char-avatar">{% if character.image %}<img src="{{ character.image.url }}" alt="{{ character.image_alt|default:character.name }}">{% else %}{{ character.initial }}{% endif %}</span>
+          <span>
+            <span class="char-name">{{ character.name }}</span><br>
+            <span class="char-role">{{ character.get_role_display }}</span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if related %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">کامیک‌های مرتبط</h2>
+  </div>
+  <div class="comic-grid">
+    {% for comic in related %}{% include 'store/partials/comic_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
